@@ -11,6 +11,7 @@ use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class IntegrationTransferApiController extends Controller
