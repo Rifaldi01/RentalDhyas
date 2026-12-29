@@ -19,7 +19,7 @@ class IntegrationMappingController extends Controller
     public function index(Request $request)
     {
         $partners = IntegrationPartner::query()->where('is_active', true)
-            ->whereIn('system_code', ['penjualan', 'rentaldhyas', 'rentaldnd'])->orderBy('name')->get();
+            ->whereIn('system_code', ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'])->orderBy('name')->get();
         if (!$partners->contains('system_code', 'penjualan') && config('services.stock_integration.penjualan_url')) {
             $partners->push(new IntegrationPartner(['system_code' => 'penjualan', 'name' => 'PenjualanApp']));
         }
@@ -67,7 +67,7 @@ class IntegrationMappingController extends Controller
 
     public function storeAccessory(Request $request)
     {
-        $allowedTargets = IntegrationPartner::where('is_active', true)->whereIn('system_code', ['penjualan', 'rentaldhyas', 'rentaldnd'])->pluck('system_code')->all();
+        $allowedTargets = IntegrationPartner::where('is_active', true)->whereIn('system_code', ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'])->pluck('system_code')->all();
         if (!in_array('penjualan', $allowedTargets, true) && config('services.stock_integration.penjualan_url')) $allowedTargets[] = 'penjualan';
         $data = $request->validate([
             'target_system' => ['required', Rule::in($allowedTargets)],
@@ -101,7 +101,7 @@ class IntegrationMappingController extends Controller
 
     public function storeItem(Request $request)
     {
-        $allowedTargets = IntegrationPartner::where('is_active', true)->whereIn('system_code', ['penjualan', 'rentaldhyas', 'rentaldnd'])->pluck('system_code')->all();
+        $allowedTargets = IntegrationPartner::where('is_active', true)->whereIn('system_code', ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'])->pluck('system_code')->all();
         if (!in_array('penjualan', $allowedTargets, true) && config('services.stock_integration.penjualan_url')) $allowedTargets[] = 'penjualan';
         $data = $request->validate([
             'target_system' => ['required', Rule::in($allowedTargets)],
@@ -171,14 +171,14 @@ class IntegrationMappingController extends Controller
 
     public function destroyAccessory(IntegrationAccessoryMapping $mapping)
     {
-        abort_unless(in_array($mapping->remote_system, ['penjualan', 'rentaldhyas', 'rentaldnd'], true), 404);
+        abort_unless(in_array($mapping->remote_system, ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'], true), 404);
         $mapping->delete();
         return back()->with('success', 'Mapping Accessories dihapus.');
     }
 
     public function destroyItem(IntegrationItemMapping $mapping)
     {
-        abort_unless(in_array($mapping->remote_system, ['penjualan', 'rentaldhyas', 'rentaldnd'], true), 404);
+        abort_unless(in_array($mapping->remote_system, ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'], true), 404);
         $mapping->delete();
         return back()->with('success', 'Mapping Item dihapus.');
     }
