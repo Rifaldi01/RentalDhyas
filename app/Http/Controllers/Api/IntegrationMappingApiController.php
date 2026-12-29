@@ -44,8 +44,7 @@ class IntegrationMappingApiController extends Controller
                     })->lockForUpdate()->first();
 
                 if ($mapping && ((int) $mapping->accessories_id !== (int) $data['local_item_id']
-                    || ($mapping->remote_accessories_id !== null
-                        && (int) $mapping->remote_accessories_id !== (int) $data['remote_item_id']))) {
+                    || (int) $mapping->remote_accessories_id !== (int) $data['remote_item_id'])) {
                     return response()->json(['message' => 'ID Accessories sudah terhubung ke barang lain.'], 409);
                 }
 
@@ -54,10 +53,7 @@ class IntegrationMappingApiController extends Controller
                 }
 
                 if ($mapping) {
-                    $mapping->update([
-                        'integration_uuid' => $data['integration_uuid'],
-                        'remote_accessories_id' => $data['remote_item_id'],
-                    ]);
+                    $mapping->update(['integration_uuid' => $data['integration_uuid']]);
                 } else {
                     $mapping = IntegrationAccessoryMapping::create([
                         'integration_uuid' => $data['integration_uuid'],

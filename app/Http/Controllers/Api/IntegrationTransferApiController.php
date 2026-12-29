@@ -11,7 +11,6 @@ use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class IntegrationTransferApiController extends Controller
@@ -23,40 +22,17 @@ class IntegrationTransferApiController extends Controller
         $canRequestAccessories = !$partner || $partner->allows('request_accessories');
         $canRequestItems = !$partner || $partner->allows('request_items');
 
-        $accessories = collect();
-
-        // Accessories tidak perlu dimapping manual agar muncul di katalog.
-        // UUID dibuat sekali per partner + accessory, lalu dipakai konsisten
-        // saat partner mengirim permintaan stok.
-        if ($canRequestAccessories) {
-            DB::transaction(function () use ($remoteSystem, $accessories) {
-                Accessories::query()
-                    ->where('stok', '>', 0)
-                    ->orderBy('name')
-                    ->get()
-                    ->each(function ($accessory) use ($remoteSystem, $accessories) {
-                        $mapping = IntegrationAccessoryMapping::firstOrCreate(
-                            [
-                                'remote_system' => $remoteSystem,
-                                'accessories_id' => $accessory->id,
-                            ],
-                            [
-                                'integration_uuid' => (string) Str::uuid(),
-                                // ID di sistem peminta belum diketahui pada tahap katalog.
-                                'remote_accessories_id' => null,
-                            ]
-                        );
-
-                        $accessories->push([
-                            'item_type' => 'accessory',
-                            'remote_item_id' => (int) $accessory->id,
-                            'integration_uuid' => $mapping->integration_uuid,
-                            'name' => $accessory->name,
-                            'quantity' => (int) $accessory->stok,
-                        ]);
-                    });
-            }, 3);
-        }
+        $accessories = ($canRequestAccessories ? IntegrationAccessoryMapping::with('accessory') : IntegrationAccessoryMapping::whereRaw('1 = 0')->with('accessory'))
+            ->where('remote_system', $remoteSystem)
+            ->get()
+            ->filter(fn ($mapping) => $mapping->accessory && (int) $mapping->accessory->stok > 0)
+            ->map(fn ($mapping) => [
+                'item_type' => 'accessory',
+                'remote_item_id' => (int) $mapping->accessories_id,
+                'integration_uuid' => $mapping->integration_uuid,
+                'name' => $mapping->accessory->name,
+                'quantity' => (int) $mapping->accessory->stok,
+            ])->values();
 
         $items = ($canRequestItems ? Item::query() : Item::whereRaw('1 = 0'))
             ->where('is_external', false)

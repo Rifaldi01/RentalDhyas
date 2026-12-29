@@ -27,9 +27,11 @@
                     </select>
                     <small class="text-muted">Katalog akan dimuat ulang sesuai aplikasi tujuan.</small>
                 </div>
-                <div class="col-md-6 mb-3" id="division-wrap" style="{{ $selectedTarget === 'penjualan' ? '' : 'display:none' }}">
+                <div class="col-md-6 mb-3" id="division-wrap" style="{{ $selectedTarget === 'penjualan' ? '' : 'display: none;' }}">
                     <label class="form-label">Minta dari Divisi PenjualanApp</label>
-                    <select name="division_id" id="division-id" class="form-select" {{ $selectedTarget === 'penjualan' ? 'required' : '' }} {{ $catalogError ? 'disabled' : '' }}>
+                    <select name="division_id" id="division-id" class="form-select"
+                        {{ $selectedTarget === 'penjualan' ? 'required' : '' }}
+                        {{ ($selectedTarget !== 'penjualan' || $catalogError) ? 'disabled' : '' }}>
                         <option value="">Pilih divisi sumber stok</option>
                         @foreach($catalog['divisions'] as $division)
                             <option value="{{ $division['id'] }}" {{ (string) $selectedDivisionId === (string) $division['id'] ? 'selected' : '' }}>
@@ -37,7 +39,9 @@
                             </option>
                         @endforeach
                     </select>
-                    <small class="text-muted">Khusus PenjualanApp, semua barang dalam satu permintaan harus berasal dari divisi yang sama.</small>
+                    <small class="text-muted" id="division-help">
+                        {{ $selectedTarget === 'penjualan' ? 'Pilih divisi sumber stok PenjualanApp.' : 'Tidak berlaku untuk aplikasi tujuan ini. Pilihan divisi aktif hanya jika tujuan adalah PenjualanApp.' }}
+                    </small>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Nomor Referensi</label>
@@ -123,19 +127,79 @@
 
 @push('js')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+const initializeIntegrationForm = function () {
     const wrapper = document.getElementById('integration-lines');
     const addButton = document.getElementById('add-line');
     const divisionSelect = document.getElementById('division-id');
     const targetSelect = document.getElementById('target-system');
     const divisionWrap = document.getElementById('division-wrap');
-    if (targetSelect) targetSelect.addEventListener('change', function () {
+    function reloadCatalogForTarget() {
+        if (!targetSelect) return;
+
         const url = new URL(window.location.href);
         url.searchParams.set('target_system', targetSelect.value);
         url.searchParams.delete('division_id');
         window.location.href = url.toString();
-    });
-    if (divisionWrap && targetSelect) divisionWrap.style.display = targetSelect.value === 'penjualan' ? '' : 'none';
+    }
+
+    // Select2 memicu event change melalui jQuery. addEventListener native saja
+    // tidak cukup untuk menangkap perubahan sintetis dari Select2.
+    if (targetSelect && window.jQuery) {
+        window.jQuery(targetSelect).off('change.integrationTarget')
+            .on('change.integrationTarget', reloadCatalogForTarget);
+    } else if (targetSelect) {
+        targetSelect.addEventListener('change', reloadCatalogForTarget);
+    }
+    function updateDivisionControl() {
+        if (!divisionSelect || !targetSelect) return;
+        const isPenjualan = targetSelect.value === 'penjualan';
+        const catalogUnavailable = {{ $catalogError ? 'true' : 'false' }};
+        const shouldDisable = !isPenjualan || catalogUnavailable;
+
+        // Selector divisi hanya ditampilkan ketika aplikasi tujuan adalah PenjualanApp.
+        if (divisionWrap) {
+            divisionWrap.style.display = isPenjualan ? '' : 'none';
+        }
+
+        // Atur native select dan instance Select2 sekaligus. Select2 dapat tetap
+        // membuka dropdown jika hanya properti DOM yang diubah setelah inisialisasi.
+        divisionSelect.disabled = shouldDisable;
+        divisionSelect.required = isPenjualan && !catalogUnavailable;
+        if (window.jQuery) {
+            const $division = window.jQuery(divisionSelect);
+            $division.prop('disabled', shouldDisable);
+            $division.attr('aria-disabled', shouldDisable ? 'true' : 'false');
+            $division.trigger('change.select2');
+
+            // Kunci juga elemen visual Select2. Pada beberapa inisialisasi tema,
+            // native select sudah disabled tetapi container dropdown masih menerima klik.
+            const $select2Container = $division.next('.select2-container');
+            $select2Container
+                .toggleClass('select2-container--disabled', shouldDisable)
+                .attr('aria-disabled', shouldDisable ? 'true' : 'false')
+                .css({
+                    'pointer-events': shouldDisable ? 'none' : '',
+                    'opacity': shouldDisable ? '0.65' : ''
+                });
+        }
+
+        const help = document.getElementById('division-help');
+        if (help) {
+            help.textContent = isPenjualan
+                ? 'Pilih divisi sumber stok PenjualanApp.'
+                : 'Tidak berlaku untuk aplikasi tujuan ini. Pilihan divisi aktif hanya jika tujuan adalah PenjualanApp.';
+        }
+    }
+
+    // Cegah dropdown Select2 terbuka saat divisi tidak relevan.
+    if (window.jQuery && divisionSelect) {
+        window.jQuery(divisionSelect).on('select2:opening', function (event) {
+            if (divisionSelect.disabled || targetSelect.value !== 'penjualan') {
+                event.preventDefault();
+            }
+        });
+    }
+    updateDivisionControl();
     let index = 1;
 
     // Simpan katalog asli setiap baris. Daftar yang ditampilkan selalu dibangun ulang
@@ -210,6 +274,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             updateRow(row);
+            // Inisialisasi kembali Select2 setelah opsi katalog selesai dibangun.
+            // Ini menjaga tampilan dropdown tetap sinkron dengan opsi native terbaru.
             if (window.initializeSelect2) {
                 window.initializeSelect2(select);
             }
@@ -316,6 +382,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     wrapper.querySelectorAll('.integration-line').forEach(updateRow);
     filterCatalog();
-});
+};
+
+// Jalankan setelah initializer Select2 global dari layout selesai.
+// Jika memakai DOMContentLoaded native, callback halaman dapat berjalan
+// sebelum callback jQuery ready yang memasang Select2 pada elemen awal.
+if (window.jQuery) {
+    window.jQuery(initializeIntegrationForm);
+} else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeIntegrationForm);
+} else {
+    initializeIntegrationForm();
+}
 </script>
 @endpush

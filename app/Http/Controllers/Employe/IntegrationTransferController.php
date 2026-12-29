@@ -64,14 +64,23 @@ class IntegrationTransferController extends Controller
             try {
                 $response = Http::acceptJson()->withHeaders(['X-Integration-Key' => $connection['api_key']])
                     ->timeout(15)->get($connection['base_url'].'/api/integration/v1/catalog');
-                $expectedSystem = $selectedTarget === 'penjualan' ? 'penjualan' : 'rental';
-                if ($response->successful() && $response->json('system') === $expectedSystem) {
+                // Partner rental dapat mengidentifikasi dirinya dengan kode sistem spesifik
+                // (mis. rentaldhyas/rentaldnd) atau identitas kompatibilitas "rental".
+                $remoteSystem = (string) $response->json('system', '');
+                $validSystems = $selectedTarget === 'penjualan'
+                    ? ['penjualan']
+                    : ['rental', $selectedTarget];
+
+                if ($response->successful() && in_array($remoteSystem, $validSystems, true)) {
                     $catalog['accessories'] = $response->json('accessories', []);
                     $catalog['items'] = $response->json('items', []);
                     $catalog['divisions'] = $response->json('divisions', []);
                     $partner = IntegrationPartner::where('system_code', $selectedTarget)->where('is_active', true)->first();
                     if ($partner && !$partner->allows('provide_accessories')) $catalog['accessories'] = [];
                     if ($partner && !$partner->allows('provide_items')) $catalog['items'] = [];
+                    if ($selectedTarget !== 'penjualan' && $catalog['accessories']) {
+                        $this->syncPartnerAccessoryMappings($selectedTarget, $catalog['accessories']);
+                    }
                 } else {
                     $catalogError = 'Katalog '.$selectedTarget.' tidak dapat dimuat (HTTP '.$response->status().').';
                 }
@@ -459,6 +468,82 @@ class IntegrationTransferController extends Controller
         } catch (\Throwable $exception) {
             report($exception);
             $this->mergeMetadata($transfer, ['sync_error' => 'Aplikasi tujuan '.$transfer->provider_system.' tidak dapat dihubungi.']);
+        }
+    }
+
+    /**
+     * Sinkronkan identitas Accessories dari katalog partner ke mapping lokal.
+     * Jika nama belum ada di katalog lokal, buat master Accessories dengan stok 0;
+     * stok baru bertambah setelah transfer benar-benar diterima.
+     */
+    private function syncPartnerAccessoryMappings(string $remoteSystem, array $remoteAccessories): void
+    {
+        $mappingsToSync = collect();
+
+        DB::transaction(function () use ($remoteSystem, $remoteAccessories, $mappingsToSync) {
+            foreach ($remoteAccessories as $remoteAccessory) {
+                $remoteId = (int) ($remoteAccessory['remote_item_id'] ?? 0);
+                $integrationUuid = (string) ($remoteAccessory['integration_uuid'] ?? '');
+                $name = trim((string) ($remoteAccessory['name'] ?? ''));
+
+                if ($remoteId < 1 || !Str::isUuid($integrationUuid) || $name === '') {
+                    continue;
+                }
+
+                $mapping = IntegrationAccessoryMapping::query()
+                    ->where('remote_system', $remoteSystem)
+                    ->where(function ($query) use ($remoteId, $integrationUuid) {
+                        $query->where('remote_accessories_id', $remoteId)
+                            ->orWhere('integration_uuid', $integrationUuid);
+                    })
+                    ->first();
+
+                if ($mapping) {
+                    $mapping->update([
+                        'integration_uuid' => $integrationUuid,
+                        'remote_accessories_id' => $remoteId,
+                    ]);
+                    continue;
+                }
+
+                $localAccessory = Accessories::query()
+                    ->where('name', $name)
+                    ->whereNotIn('id', IntegrationAccessoryMapping::query()
+                        ->select('accessories_id')
+                        ->where('remote_system', $remoteSystem))
+                    ->orderBy('id')
+                    ->first();
+
+                if (!$localAccessory) {
+                    $localAccessory = Accessories::create([
+                        'name' => $name,
+                        'stok' => 0,
+                    ]);
+                }
+
+                IntegrationAccessoryMapping::create([
+                    'integration_uuid' => $integrationUuid,
+                    'remote_system' => $remoteSystem,
+                    'accessories_id' => $localAccessory->id,
+                    'remote_accessories_id' => $remoteId,
+                ]);
+
+                $mappingsToSync->push([
+                    'item_type' => 'accessory',
+                    'integration_uuid' => $integrationUuid,
+                    'local_item_id' => $remoteId,
+                    'remote_item_id' => $localAccessory->id,
+                ]);
+            }
+        }, 3);
+
+        // Panggil API partner setelah transaksi lokal selesai agar tidak menahan lock DB.
+        foreach ($mappingsToSync as $mapping) {
+            $syncError = $this->syncToPartner($mapping, $remoteSystem);
+
+            if ($syncError) {
+                report(new \RuntimeException($syncError));
+            }
         }
     }
 
