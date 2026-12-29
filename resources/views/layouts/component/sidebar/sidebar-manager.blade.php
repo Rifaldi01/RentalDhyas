@@ -1,10 +1,10 @@
 <div class="sidebar-wrapper" data-simplebar="true">
     <div class="sidebar-header">
         <div>
-            <img src="{{ asset('logo/logo-adhijasa.png') }}" class="logo-icon" alt="Logo Adhijasa">
+            <img src="{{ asset('logo/logo-dhyas.png') }}" class="logo-icon" alt="Logo Dhyas">
         </div>
         <div>
-            <h4 class="logo-text">Adhijasa</h4>
+            <h4 class="logo-text">Dhyas</h4>
         </div>
         <div class="toggle-icon ms-auto"><i class='bx bx-arrow-back'></i>
         </div>
