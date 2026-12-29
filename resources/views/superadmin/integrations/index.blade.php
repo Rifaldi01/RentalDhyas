@@ -17,7 +17,7 @@
     @endif
     @if(session('new_integration_key'))
         <div class="alert alert-warning">
-            <strong>API Key baru — salin sekarang.</strong>
+            <strong>API Key baru berhasil dibuat.</strong>
             <div class="input-group mt-2">
                 <input id="newIntegrationKey" class="form-control font-monospace" readonly
                        value="{{ session('new_integration_key') }}">
@@ -26,7 +26,7 @@
                     Salin
                 </button>
             </div>
-            <small>Key tidak ditampilkan kembali. Jika hilang, buat ulang API Key.</small>
+            <small>API Key tersimpan terenkripsi dan tetap dapat dilihat pada kartu aplikasi di bawah.</small>
         </div>
     @endif
     @if($errors->any())
