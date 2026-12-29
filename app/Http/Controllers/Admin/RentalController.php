@@ -180,7 +180,7 @@ class RentalController extends Controller
                 'nullable',
                 'string',
                 'max:100',
-                \\Illuminate\\Validation\\Rule::unique('rentals', 'no_inv')->ignore($id),
+                \Illuminate\Validation\Rule::unique('rentals', 'no_inv')->ignore($id),
             ],
 
             'date_start' => 'required|date',
