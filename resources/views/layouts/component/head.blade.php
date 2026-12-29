@@ -2,6 +2,7 @@
 	<!-- Required meta tags -->
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#0e2a43">
 	<!--favicon-->
 	<link rel="icon" href="{{ asset('logo/logo-dhyas.png') }}" type="image/png">
 	<!--plugins-->
@@ -30,7 +31,7 @@
     <link rel="stylesheet" href="{{URL::to('assets/css/select2.min.css')}}" />
     <link rel="stylesheet" href="{{URL::to('assets/css/select2-bootstrap-5-theme.min.css')}}" />
     <!-- Dhyas signature theme: loaded last to brand the existing application UI. -->
-    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=4" />
-	<title>Dhyas</title>
+    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=1" />
+	<title>Dhyas | Rental &amp; Asset Operations</title>
 </head>
 @stack('head')
