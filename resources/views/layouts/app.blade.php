@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0b1b5e">
-    <title>@yield('title', 'Dashboard') · {{ config('app.name', 'Adhijasa') }}</title>
+    <meta name="theme-color" content="#0e2a43">
+    <title>@yield('title', 'Dashboard') · {{ config('app.name', 'Dhyas Rental') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=1">
     @stack('styles')
 </head>
 <body class="app-body">
@@ -36,7 +37,7 @@
         @endphp
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
         <aside class="sidebar" id="appSidebar" aria-label="Navigasi utama">
-            <a href="{{ route($dashboardRoute) }}" class="brand"><span class="brand-logo-wrap"><img src="{{ asset('logo/logo-adhijasa.png') }}" alt="Logo Adhijasa" class="brand-logo"></span><span class="brand-copy"><strong>ADHIJASA</strong><small>RENTAL MANAGEMENT</small></span></a>
+            <a href="{{ route($dashboardRoute) }}" class="brand"><span class="brand-logo-wrap"><img src="{{ asset('logo/logo-dhyas.png') }}" alt="Logo Dhyas" class="brand-logo"></span><span class="brand-copy"><strong>DHYAS</strong><small>RENTAL & ASSET OPERATIONS</small></span></a>
             <div class="sidebar-label">WORKSPACE</div>
             <nav class="sidebar-nav" aria-label="Menu aplikasi">
                 <a href="{{ route($dashboardRoute) }}" class="sidebar-link {{ request()->routeIs($dashboardRoute) ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
@@ -163,14 +164,14 @@
             @yield('content')
         </div>
         @auth
-            <footer class="app-footer"><span>© {{ date('Y') }} Adhijasa</span><span>Rental Operations Platform</span></footer>
+            <footer class="app-footer"><span>© {{ date('Y') }} Dhyas</span><span>Rental & Asset Operations</span></footer>
         @endauth
     </main>
 </div>
 @stack('scripts')
 <script>
 (function () {
-    function initAdhijasaSidebar() {
+    function initDhyasSidebar() {
         const shell = document.querySelector('.app-shell');
         const sidebar = document.getElementById('appSidebar');
         const toggle = document.getElementById('sidebarToggle');
@@ -227,9 +228,9 @@
         });
     }
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAdhijasaSidebar, { once: true });
+        document.addEventListener('DOMContentLoaded', initDhyasSidebar, { once: true });
     } else {
-        initAdhijasaSidebar();
+        initDhyasSidebar();
     }
 })();
 </script>
