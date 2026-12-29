@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{{URL::to('assets/css/select2.min.css')}}" />
     <link rel="stylesheet" href="{{URL::to('assets/css/select2-bootstrap-5-theme.min.css')}}" />
     <!-- Dhyas signature theme: loaded last to brand the existing application UI. -->
-    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=1" />
-	<title>Dhyas | Rental &amp; Asset Operations</title>
+    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=2" />
+	<title>@yield('title', 'Dhyas') | Rental &amp; Asset Operations</title>
+    @stack('head')
 </head>
-@stack('head')
