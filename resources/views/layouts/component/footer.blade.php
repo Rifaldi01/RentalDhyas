@@ -1,3 +1,3 @@
 <footer class="page-footer">
-	<p class="mb-0">Copyright © 2024. DNDSURVEY.</p>
+	<p class="mb-0">© {{ date('Y') }} Dhyas. All rights reserved.</p>
 </footer>
