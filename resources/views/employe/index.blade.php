@@ -1,67 +1,23 @@
+@php
+    $dashboardBrand = 'DHYAS RENTAL';
+    $dashboardTheme = 'dhyas';
+    $dashboardRole = 'employe';
+    $dashboardTitle = 'Warehouse Operations';
+    $dashboardDescription = 'Fokus pada kesiapan alat, perawatan, dan koordinasi pergerakan barang.';
+    $dashboardStats = [
+        [['Total item', $item ?? 0, 'bx bx-package'], ['Dalam perawatan', $maintenance ?? 0, 'bx bx-wrench'], ['Rental aktif', $rental ?? 0, 'bx bx-transfer'], ['Jatuh tempo ≤ 3 hari', $jumlah ?? 0, 'bx bx-alarm-exclamation']]
+    ];
+    $dashboardShortcuts = [
+        ['route' => 'employe.item.index', 'label' => 'Data item', 'description' => 'Kelola alat dan nomor seri', 'icon' => 'bx bx-package'],
+        ['route' => 'employe.acces', 'label' => 'Accessories', 'description' => 'Kelola persediaan accessories', 'icon' => 'bx bx-cube'],
+        ['route' => 'employe.integration.incoming', 'label' => 'Permintaan masuk', 'description' => 'Proses permintaan barang', 'icon' => 'bx bx-log-in-circle'],
+        ['route' => 'employe.integration.outgoing', 'label' => 'Permintaan keluar', 'description' => 'Pantau permintaan ke mitra', 'icon' => 'bx bx-log-out-circle']
+    ];
+    $dashboardNote = 'Prioritaskan ketersediaan alat, item yang sedang dirawat, dan permintaan transfer yang perlu diproses.';
+@endphp
+
 @extends('layouts.master')
+
 @section('content')
-    <div class="card">
-        <div class="ms-2 mt-2">
-            <h5>Stok Alat <i class="bx bx-box"></i></h5>
-        </div>
-    </div>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4">
-        <div class="col">
-            <div class="card radius-10 border-start border-0 border-4 border-warning">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div>
-                            <p class="mb-0 text-secondary">Total Alat</p>
-                            <h4 class="my-1 text-warning">{{$item}}</h4>
-                            <p class="mb-0 font-13">Semua Alat</p>
-                        </div>
-                        <div class="widgets-icons-2 rounded-circle bg-gradient-orange text-white ms-auto"><i
-                                class='bx bxs-box'></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @foreach ($itemsByCategory as $item)
-            <div class="col">
-                <div class="card radius-10 border-start border-0 border-4 border-warning">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <p class="mb-0 text-secondary">{{$item->cat->name}}</p>
-                                <h4 class="my-1 text-warning">{{ $item->available }} Available</h4>
-                                <p class="mb-0 font-13">Of {{ $item->total }}</p>
-                            </div>
-                            <div class="widgets-icons-2 rounded-circle bg-gradient-orange text-white ms-auto"><i
-                                    class='bx bx-box'></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
-        <div class="col">
-            <div class="card radius-10 border-start border-0 border-4 border-success">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div>
-                            <p class="mb-0 text-secondary">Perawatan Alat</p>
-                            <h4 class="my-1 text-success">{{$maintenance}}</h4>
-                            <p class="mb-0 font-13">Perikasa Alat Rusak</p>
-                        </div>
-                        <div class="widgets-icons-2 rounded-circle bg-gradient-ohhappiness text-white ms-auto"><i
-                                class='bx bx-box'></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('role-dashboard')
 @endsection
-
-@push('head')
-
-@endpush
-@push('js')
-
-@endpush
