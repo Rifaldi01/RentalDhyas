@@ -31,6 +31,9 @@
     <!--start page wrapper -->
     <div class="page-wrapper">
         <div class="page-content">
+            @if(session('status'))
+                <div class="alert alert-success border-0 shadow-sm">{{ session('status') }}</div>
+            @endif
 {{--            <div class="modal fade" id="hostingWarningModal" tabindex="-1"--}}
 {{--                 aria-labelledby="hostingWarningModalLabel" aria-hidden="true"--}}
 {{--                 data-bs-backdrop="static">--}}
