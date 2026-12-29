@@ -5,7 +5,10 @@
     $dashboardTitle = 'Pusat Transaksi';
     $dashboardDescription = 'Kelola transaksi rental, pelanggan, pembayaran, dan tindak lanjut harian.';
     $dashboardStats = [
-        [['Rental aktif', $rentalss ?? 0, 'bx bx-timer'], ['Riwayat rental', $history ?? 0, 'bx bx-history'], ['Rental bermasalah', $problem ?? 0, 'bx bx-error-circle'], ['Total pelanggan', $customer ?? 0, 'bx bx-user']]
+        ['label' => 'Rental aktif', 'value' => $rentalss ?? 0, 'icon' => 'bx bx-timer'],
+        ['label' => 'Riwayat rental', 'value' => $history ?? 0, 'icon' => 'bx bx-history'],
+        ['label' => 'Rental bermasalah', 'value' => $problem ?? 0, 'icon' => 'bx bx-error-circle'],
+        ['label' => 'Total pelanggan', 'value' => $customer ?? 0, 'icon' => 'bx bx-user']
     ];
     $dashboardShortcuts = [
         ['route' => 'admin.rental.index', 'label' => 'Rental', 'description' => 'Kelola transaksi rental', 'icon' => 'bx bx-calendar-check'],
