@@ -176,6 +176,13 @@ class RentalController extends Controller
 
             'customer_id' => 'required|exists:customers,id',
 
+            'no_inv' => [
+                'nullable',
+                'string',
+                'max:100',
+                \\Illuminate\\Validation\\Rule::unique('rentals', 'no_inv')->ignore($id),
+            ],
+
             'date_start' => 'required|date',
 
             'date_end' => $id
@@ -408,22 +415,35 @@ class RentalController extends Controller
                     |--------------------------------------------------------------------------
                     */
 
-                    $currentYear = date('Y');
-                    $currentMonthNumber = str_pad(date('n'), 2, '0', STR_PAD_LEFT);
-                    $invoiceNumber = $rental->no_inv;
-                    if (!$isEdit || empty($invoiceNumber)) {
+                    $manualInvoiceNumber = trim((string) $request->input('no_inv', ''));
+                    $invoiceNumber = $isEdit ? $rental->no_inv : null;
+
+                    // Nomor manual diprioritaskan. Jika kosong saat membuat rental,
+                    // sistem menerbitkan nomor invoice berikutnya secara otomatis.
+                    if ($manualInvoiceNumber !== '') {
+                        $invoiceNumber = $manualInvoiceNumber;
+                    } elseif (!$isEdit || empty($invoiceNumber)) {
+                        $currentYear = date('Y');
+                        $currentMonthNumber = str_pad(date('n'), 2, '0', STR_PAD_LEFT);
                         $lastInvoice = Rental::whereYear('created_at', $currentYear)
-                            ->where('no_inv', 'like', "INV/DND/%/%/{$currentYear}")->orderByDesc('id')->lockForUpdate()
+                            ->where('no_inv', 'like', "INV/DND/%/%/{$currentYear}")
+                            ->orderByDesc('id')
+                            ->lockForUpdate()
                             ->first();
+
                         $lastNumber = 0;
-                        if ($lastInvoice && preg_match("/^INV\\/DND\\/(\\d{4})\\/\\d{2}\\/{$currentYear}$/", $lastInvoice->no_inv,
-                                $matches
-                            )
-                        ) {
+                        if ($lastInvoice && preg_match(
+                            "/^INV\\/DND\\/(\\d{4})\\/\\d{2}\\/{$currentYear}$/",
+                            $lastInvoice->no_inv,
+                            $matches
+                        )) {
                             $lastNumber = (int) $matches[1];
                         }
-                        $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
-                        $invoiceNumber = "INV/DND/{$nextNumber}/{$currentMonthNumber}/{$currentYear}";
+
+                        do {
+                            $nextNumber = str_pad(++$lastNumber, 4, '0', STR_PAD_LEFT);
+                            $invoiceNumber = "INV/DND/{$nextNumber}/{$currentMonthNumber}/{$currentYear}";
+                        } while (Rental::where('no_inv', $invoiceNumber)->exists());
                     }
 
                     /*
