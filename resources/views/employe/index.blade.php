@@ -5,7 +5,10 @@
     $dashboardTitle = 'Warehouse Operations';
     $dashboardDescription = 'Fokus pada kesiapan alat, perawatan, dan koordinasi pergerakan barang.';
     $dashboardStats = [
-        [['Total item', $item ?? 0, 'bx bx-package'], ['Dalam perawatan', $maintenance ?? 0, 'bx bx-wrench'], ['Rental aktif', $rental ?? 0, 'bx bx-transfer'], ['Jatuh tempo ≤ 3 hari', $jumlah ?? 0, 'bx bx-alarm-exclamation']]
+        ['label' => 'Total item', 'value' => $item ?? 0, 'icon' => 'bx bx-package'],
+        ['label' => 'Dalam perawatan', 'value' => $maintenance ?? 0, 'icon' => 'bx bx-wrench'],
+        ['label' => 'Rental aktif', 'value' => $rental ?? 0, 'icon' => 'bx bx-transfer'],
+        ['label' => 'Jatuh tempo ≤ 3 hari', 'value' => $jumlah ?? 0, 'icon' => 'bx bx-alarm-exclamation']
     ];
     $dashboardShortcuts = [
         ['route' => 'employe.item.index', 'label' => 'Data item', 'description' => 'Kelola alat dan nomor seri', 'icon' => 'bx bx-package'],
