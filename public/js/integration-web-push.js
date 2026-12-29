@@ -32,7 +32,6 @@
             });
         }
 
-        // Gunakan token dari halaman/session Laravel yang sedang aktif.
         const csrf = button.dataset.pushCsrfToken
             || document.querySelector('meta[name="csrf-token"]')?.content;
 
@@ -59,8 +58,32 @@
 
         button.textContent = 'Notifikasi desktop aktif';
         button.disabled = true;
+        button.dataset.pushReady = 'true';
         return true;
     }
+
+    // Jika izin sudah pernah diberikan, pulihkan/daftarkan subscription otomatis
+    // setiap kali halaman aplikasi dibuka. Tidak memunculkan prompt izin baru.
+    document.addEventListener('DOMContentLoaded', async function () {
+        const button = document.querySelector('[data-enable-desktop-notifications]');
+        if (!button || !('Notification' in window)) return;
+
+        if (Notification.permission === 'granted') {
+            try {
+                await enableIntegrationPushNotifications(button);
+            } catch (error) {
+                console.error('Pemulihan otomatis Web Push gagal:', error);
+                button.textContent = 'Notifikasi perlu diaktifkan ulang';
+                button.disabled = false;
+                button.title = error.message || 'Periksa koneksi dan konfigurasi notifikasi.';
+            }
+        } else if (Notification.permission === 'denied') {
+            button.textContent = 'Notifikasi diblokir browser';
+            button.disabled = true;
+        } else {
+            button.textContent = 'Aktifkan notifikasi desktop';
+        }
+    });
 
     window.enableIntegrationPushNotifications = enableIntegrationPushNotifications;
 })();
