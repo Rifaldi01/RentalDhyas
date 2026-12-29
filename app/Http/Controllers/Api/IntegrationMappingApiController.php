@@ -43,17 +43,36 @@ class IntegrationMappingApiController extends Controller
                             ->orWhere('integration_uuid', $data['integration_uuid']);
                     })->lockForUpdate()->first();
 
-                if ($mapping && ((int) $mapping->accessories_id !== (int) $data['local_item_id']
-                    || (int) $mapping->remote_accessories_id !== (int) $data['remote_item_id'])) {
-                    return response()->json(['message' => 'ID Accessories sudah terhubung ke barang lain.'], 409);
-                }
-
-                if ($mapping && IntegrationAccessoryMapping::where('integration_uuid', $data['integration_uuid'])->where('id', '!=', $mapping->id)->exists()) {
-                    return response()->json(['message' => 'UUID sudah dipakai mapping Accessories lain.'], 409);
-                }
-
                 if ($mapping) {
-                    $mapping->update(['integration_uuid' => $data['integration_uuid']]);
+                    if ((int) $mapping->accessories_id !== (int) $data['local_item_id']) {
+                        return response()->json([
+                            'message' => 'ID Accessories sudah terhubung ke barang lain.',
+                        ], 409);
+                    }
+
+                    if (
+                        $mapping->remote_accessories_id !== null &&
+                        (int) $mapping->remote_accessories_id !== (int) $data['remote_item_id']
+                    ) {
+                        return response()->json([
+                            'message' => 'ID Accessories sudah terhubung ke barang lain.',
+                        ], 409);
+                    }
+
+                    if (
+                        IntegrationAccessoryMapping::where('integration_uuid', $data['integration_uuid'])
+                            ->where('id', '!=', $mapping->id)
+                            ->exists()
+                    ) {
+                        return response()->json([
+                            'message' => 'UUID sudah dipakai mapping Accessories lain.',
+                        ], 409);
+                    }
+
+                    $mapping->update([
+                        'integration_uuid' => $data['integration_uuid'],
+                        'remote_accessories_id' => $data['remote_item_id'],
+                    ]);
                 } else {
                     $mapping = IntegrationAccessoryMapping::create([
                         'integration_uuid' => $data['integration_uuid'],
