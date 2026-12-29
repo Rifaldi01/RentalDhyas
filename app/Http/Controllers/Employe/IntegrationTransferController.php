@@ -46,7 +46,7 @@ class IntegrationTransferController extends Controller
     public function create(Request $request)
     {
         $partners = IntegrationPartner::query()->where('is_active', true)
-            ->whereIn('system_code', ['penjualan', 'rentaldhyas', 'rentaldnd'])
+            ->whereIn('system_code', ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'])
             ->orderBy('name')->get();
         if (!$partners->contains('system_code', 'penjualan') && config('services.stock_integration.penjualan_url')) {
             $partners->push(new IntegrationPartner(['system_code' => 'penjualan', 'name' => 'PenjualanApp']));
@@ -99,7 +99,7 @@ class IntegrationTransferController extends Controller
     public function store(Request $request)
     {
         $allowedTargets = IntegrationPartner::query()->where('is_active', true)
-            ->whereIn('system_code', ['penjualan', 'rentaldhyas', 'rentaldnd'])->pluck('system_code')->all();
+            ->whereIn('system_code', ['penjualan', 'rentaladhijasa', 'rentaldhyas', 'rentaldnd'])->pluck('system_code')->all();
         if (!in_array('penjualan', $allowedTargets, true) && config('services.stock_integration.penjualan_url')) $allowedTargets[] = 'penjualan';
 
         $validated = $request->validate([
