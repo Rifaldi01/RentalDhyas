@@ -22,6 +22,9 @@ Auth::routes([
 Route::middleware('auth:web')->group(function () {
     Route::get('/profile', [EditController::class, 'editOwn'])->name('profile.self.edit');
     Route::put('/profile', [EditController::class, 'updateOwn'])->name('profile.self.update');
+    Route::get('/panduan-penggunaan', function () {
+        return view('guide.usage');
+    })->name('guide.usage');
 });
 
 Route::group(['middleware' => ['auth:web', 'role:employe'], 'prefix' => 'employe'], function () {
