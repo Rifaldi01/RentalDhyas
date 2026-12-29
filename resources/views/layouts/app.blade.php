@@ -150,6 +150,7 @@
                                 <small>{{ auth()->user()->email }}</small>
                             </div>
                             <a href="{{ route('profile.self.edit') }}"><i class="bi bi-person-gear"></i> Edit Profile</a>
+                            <a href="{{ route('guide.usage') }}"><i class="bi bi-book-half"></i> Panduan Penggunaan</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
