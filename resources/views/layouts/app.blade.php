@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=2">
     @stack('styles')
 </head>
 <body class="app-body">
