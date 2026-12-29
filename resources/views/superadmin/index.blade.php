@@ -5,7 +5,10 @@
     $dashboardTitle = 'System Command Center';
     $dashboardDescription = 'Ikhtisar sistem, aktivitas rental, kondisi persediaan, dan akses administrasi utama.';
     $dashboardStats = [
-        [['Rental aktif', $rental ?? 0, 'bx bx-timer'], ['Rental selesai', $history ?? 0, 'bx bx-check-circle'], ['Rental bermasalah', $problem ?? 0, 'bx bx-error-circle'], ['Total pelanggan', $customer ?? 0, 'bx bx-group']]
+        ['label' => 'Rental aktif', 'value' => $rental ?? 0, 'icon' => 'bx bx-timer'],
+        ['label' => 'Rental selesai', 'value' => $history ?? 0, 'icon' => 'bx bx-check-circle'],
+        ['label' => 'Rental bermasalah', 'value' => $problem ?? 0, 'icon' => 'bx bx-error-circle'],
+        ['label' => 'Total pelanggan', 'value' => $customer ?? 0, 'icon' => 'bx bx-group']
     ];
     $dashboardShortcuts = [
         ['route' => 'superadmin.integrations.index', 'label' => 'Integrasi aplikasi', 'description' => 'Pantau koneksi mitra', 'icon' => 'bx bx-git-branch'],
