@@ -3,7 +3,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<!--favicon-->
-	<link rel="icon" href="{{ asset('logo/logo-adhijasa.png') }}" type="image/png">
+	<link rel="icon" href="{{ asset('logo/logo-dhyas.png') }}" type="image/png">
 	<!--plugins-->
 	<link href="{{URL::to('assets/plugins/vectormap/jquery-jvectormap-2.0.2.css')}}" rel="stylesheet"/>
 	<link href="{{URL::to('assets/plugins/simplebar/css/simplebar.css')}}" rel="stylesheet" />
@@ -29,8 +29,8 @@
 	<link rel="stylesheet" href="{{URL::to('assets/css/header-colors.css')}}"/>
     <link rel="stylesheet" href="{{URL::to('assets/css/select2.min.css')}}" />
     <link rel="stylesheet" href="{{URL::to('assets/css/select2-bootstrap-5-theme.min.css')}}" />
-    <!-- Adhijasa professional theme: keep this stylesheet last so it overrides legacy theme colors. -->
-    <link rel="stylesheet" href="{{ asset('assets/css/adhijasa-theme.css') }}?v=4" />
-	<title>Adhijasa</title>
+    <!-- Dhyas signature theme: loaded last to brand the existing application UI. -->
+    <link rel="stylesheet" href="{{ asset('assets/css/dhyas-theme.css') }}?v=4" />
+	<title>Dhyas</title>
 </head>
 @stack('head')
