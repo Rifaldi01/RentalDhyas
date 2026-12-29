@@ -121,6 +121,12 @@
                             <span>Edit Profile</span>
                         </a>
                     </li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center" href="{{ route('guide.usage') }}">
+                            <i class="bx bx-book-open fs-5 me-2"></i>
+                            <span>Panduan Penggunaan</span>
+                        </a>
+                    </li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <button type="submit"
