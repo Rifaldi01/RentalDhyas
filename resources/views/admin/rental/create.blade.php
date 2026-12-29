@@ -305,7 +305,11 @@
                                     <input type="text" name="no_inv"
                                            class="form-control @error('no_inv') is-invalid @enderror"
                                            value="{{ old('no_inv', $rentals->no_inv ?? '') }}"
-                                           placeholder="Isi jika menggunakan invoice custom">
+                                           placeholder="Kosongkan untuk nomor otomatis">
+
+                                    <small class="form-text text-muted">
+                                        Isi nomor invoice untuk menggunakan nomor manual, atau kosongkan agar sistem membuatnya otomatis.
+                                    </small>
 
                                     @error('no_inv')
                                     <div class="invalid-feedback">{{ $message }}</div>
