@@ -153,7 +153,7 @@ class IntegrationTransferController extends Controller
         $transfer = DB::transaction(function () use ($validated, $mappedLines, $targetSystem) {
             $transfer = IntegrationTransfer::create([
                 'direction' => 'outgoing',
-                'requester_system' => 'rentaladhijasa',
+                'requester_system' => 'rentaldhyas',
                 'provider_system' => $targetSystem,
                 'status' => 'sync_pending',
                 'reference' => $validated['reference'] ?? null,
@@ -437,7 +437,7 @@ class IntegrationTransferController extends Controller
         try {
             $payload = [
                 'transfer_uuid' => $transfer->transfer_uuid,
-                'requester_system' => 'rentaladhijasa',
+                'requester_system' => 'rentaldhyas',
                 'provider_system' => $transfer->provider_system === 'penjualan' ? 'penjualan' : 'rental',
                 'reference' => $transfer->reference,
                 'notes' => $transfer->notes,
