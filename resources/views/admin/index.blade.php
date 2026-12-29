@@ -1,26 +1,30 @@
-@php
-    $dashboardBrand = 'DHYAS RENTAL';
-    $dashboardTheme = 'dhyas';
-    $dashboardRole = 'admin';
-    $dashboardTitle = 'Pusat Transaksi';
-    $dashboardDescription = 'Kelola transaksi rental, pelanggan, pembayaran, dan tindak lanjut harian.';
-    $dashboardStats = [
-        ['label' => 'Rental aktif', 'value' => $rentalss ?? 0, 'icon' => 'bx bx-timer'],
-        ['label' => 'Riwayat rental', 'value' => $history ?? 0, 'icon' => 'bx bx-history'],
-        ['label' => 'Rental bermasalah', 'value' => $problem ?? 0, 'icon' => 'bx bx-error-circle'],
-        ['label' => 'Total pelanggan', 'value' => $customer ?? 0, 'icon' => 'bx bx-user']
-    ];
-    $dashboardShortcuts = [
-        ['route' => 'admin.rental.index', 'label' => 'Rental', 'description' => 'Kelola transaksi rental', 'icon' => 'bx bx-calendar-check'],
-        ['route' => 'admin.pembayaran.index', 'label' => 'Pembayaran', 'description' => 'Pantau pembayaran pelanggan', 'icon' => 'bx bx-wallet'],
-        ['route' => 'admin.customer.index', 'label' => 'Pelanggan', 'description' => 'Data pelanggan', 'icon' => 'bx bx-group'],
-        ['route' => 'admin.rental.report', 'label' => 'Laporan', 'description' => 'Lihat laporan rental', 'icon' => 'bx bx-file']
-    ];
-    
-@endphp
-
 @extends('layouts.master')
-
 @section('content')
-    @include('role-dashboard')
+<style>
+
+ .role-home{--ink:#0e2a43;--accent:#59aafe;--wash:#eaf5ff;--line:#dceaf6;font-family:'DM Sans',sans-serif;color:#18344b}
+ .role-home .hero{background:linear-gradient(120deg,#0e2a43 0%,#174b70 58%,#59aafe 125%);border-radius:24px;padding:30px;color:white;position:relative;overflow:hidden}
+ .role-home .hero:after{content:"";position:absolute;width:310px;height:310px;border:1px solid #ffffff35;border-radius:50%;right:-80px;top:-180px;box-shadow:0 0 0 38px #ffffff0c,0 0 0 78px #ffffff0a}
+ .role-home .hero-kicker{letter-spacing:.2em;font-size:10px;font-weight:800;color:#a9d8ff}.role-home h1{font:800 clamp(25px,3vw,36px) 'Manrope',sans-serif;color:white;margin:10px 0}.role-home .hero p{color:#d7eaff;max-width:620px;margin:0}
+ .role-home .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}.role-home .metric{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 8px 24px #0e2a4309}.role-home .metric-icon{width:39px;height:39px;border-radius:12px;background:#e8f4ff;color:#1678bd;display:grid;place-items:center;font-size:18px;margin-bottom:14px}.role-home .metric-label{font-size:12px;color:#71869a}.role-home .metric-value{font:800 28px 'Manrope';color:#0e2a43;margin-top:4px}
+ .role-home .lower{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.role-home .panel{background:white;border:1px solid var(--line);border-radius:18px;padding:21px}.role-home .panel h2{font:800 16px 'Manrope';color:#0e2a43;margin:0 0 5px}.role-home .panel-sub{font-size:12px;color:#8395a5;margin-bottom:17px}.role-home .action-link{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #edf3f8;color:#23435d;text-decoration:none;font-size:13px;font-weight:650}.role-home .action-link:last-child{border:0}.role-home .action-link>i:first-child{font-size:18px;color:#2389d1}
+ 
+.role-home .focus-row,.role-home .check-row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px;color:#617487}.role-home .focus-row b{color:var(--ink)}.role-home .check-row{justify-content:flex-start;align-items:center;color:#33475a}.role-home .check-row i{color:var(--accent);font-size:18px}.role-home .governance>div{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.role-home .governance b{font:800 12px 'Manrope';color:var(--accent)}.role-home .governance span{font-size:13px;font-weight:650;color:var(--ink)}
+@media(max-width:900px){.role-home .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.role-home .lower{grid-template-columns:1fr}}
+@media(max-width:520px){.role-home .hero{padding:22px}.role-home .metrics{gap:8px}.role-home .metric{padding:13px}.role-home .metric-value{font-size:23px}}
+</style>
+<div class="role-home">
+ <section class="hero mb-3"><div class="hero-kicker">DHYAS / ADMIN WORKSPACE</div><h1>Transaction Desk</h1><p>Meja kerja harian untuk transaksi, pelanggan, pembayaran, dan layanan rental.</p></section>
+ <section class="metrics"><div class="metric"><div class="metric-icon"><i class="bi bi-hourglass-split"></i></div><div class="metric-label">Rental berlangsung</div><div class="metric-value">{{ number_format((float) ($rentalss ?? 0), 0, ',', '.') }}</div></div>
+<div class="metric"><div class="metric-icon"><i class="bi bi-receipt"></i></div><div class="metric-label">Riwayat transaksi</div><div class="metric-value">{{ number_format((float) ($history ?? 0), 0, ',', '.') }}</div></div>
+<div class="metric"><div class="metric-icon"><i class="bi bi-exclamation-circle"></i></div><div class="metric-label">Kendala rental</div><div class="metric-value">{{ number_format((float) ($problem ?? 0), 0, ',', '.') }}</div></div>
+<div class="metric"><div class="metric-icon"><i class="bi bi-person-vcard"></i></div><div class="metric-label">Pelanggan</div><div class="metric-value">{{ number_format((float) ($customer ?? 0), 0, ',', '.') }}</div></div></section>
+ <section class="lower">
+  <div class="panel"><h2>Daily service checklist</h2><div class="panel-sub">Urutan kerja yang membantu menjaga layanan pelanggan tetap rapi.</div><div class="check-row"><i class="bi bi-check2-circle"></i> Periksa transaksi baru</div><div class="check-row"><i class="bi bi-check2-circle"></i> Cocokkan pembayaran</div><div class="check-row"><i class="bi bi-check2-circle"></i> Tinjau jadwal pengembalian</div></div>
+  <div class="panel"><h2>Service workspace</h2><div class="panel-sub">Akses langsung ke area kerja sesuai peran Anda.</div>@if(\Illuminate\Support\Facades\Route::has('admin.rental.index'))<a class="action-link" href="{{ route('admin.rental.index') }}"><i class="bi bi-plus-square"></i><span>Buat / kelola rental</span><i class="bi bi-arrow-up-right ms-auto"></i></a>@endif
+@if(\Illuminate\Support\Facades\Route::has('admin.pembayaran.index'))<a class="action-link" href="{{ route('admin.pembayaran.index') }}"><i class="bi bi-cash-coin"></i><span>Catat pembayaran</span><i class="bi bi-arrow-up-right ms-auto"></i></a>@endif
+@if(\Illuminate\Support\Facades\Route::has('admin.customer.index'))<a class="action-link" href="{{ route('admin.customer.index') }}"><i class="bi bi-people"></i><span>Data pelanggan</span><i class="bi bi-arrow-up-right ms-auto"></i></a>@endif
+@if(\Illuminate\Support\Facades\Route::has('admin.rental.report'))<a class="action-link" href="{{ route('admin.rental.report') }}"><i class="bi bi-file-earmark-bar-graph"></i><span>Laporan transaksi</span><i class="bi bi-arrow-up-right ms-auto"></i></a>@endif</div>
+ </section>
+</div>
 @endsection
