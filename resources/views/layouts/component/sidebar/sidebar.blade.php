@@ -65,7 +65,7 @@
                 </li>
                 <li>
                     <a href="{{ route('employe.integration.incoming') }}">
-                        <i class='bx bx-inbox'></i> Permintaan Stok Masuk
+                        <i class='bx bx-download'></i> Permintaan Stok Masuk
                     </a>
                 </li>
                 <li>
