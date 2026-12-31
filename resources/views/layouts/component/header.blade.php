@@ -81,7 +81,7 @@
                                     </a>
                                 @endforeach
                             </div>
-                            @if(Auth::user()->hasRole('employe'))
+                            @if(Auth::guard('web')->check() && Auth::guard('web')->user()->hasRole('employe'))
                                 <a class="dropdown-item text-center small fw-semibold mt-1" href="{{ route('employe.integration.incoming') }}">Lihat permintaan masuk</a>
                             @endif
                         </div>
