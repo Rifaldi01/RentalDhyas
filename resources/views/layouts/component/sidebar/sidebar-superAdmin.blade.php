@@ -155,7 +155,7 @@
         <li>
             <a href="{{ route('superadmin.integrations.index') }}">
                 <div class="parent-icon"><i class='bx bx-plug'></i></div>
-                <div class="menu-title">Integrasi Antar Aplikasi</div>
+                <div class="menu-title">Pengaturan Koneksi API</div>
             </a>
         </li>
         <li>
