@@ -82,7 +82,7 @@ class IntegrationPartnerController extends Controller
 
     public function regenerateKey(IntegrationPartner $integration)
     {
-        $plainKey = 'adh_' . Str::random(64);
+        $plainKey = 'dhy_' . Str::random(64);
         $integration->update([
             'api_key' => $plainKey,
             'api_key_hash' => hash('sha256', $plainKey),
