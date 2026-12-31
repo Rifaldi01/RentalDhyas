@@ -1,6 +1,6 @@
 # Integrasi Stok Multi-Aplikasi
 
-RentalAdhijasa mendukung integrasi dua arah dengan PenjualanApp, RentalDhyas, dan RentalDnd. Semua aplikasi berkomunikasi melalui API; database setiap aplikasi tetap terpisah.
+RentalDhyas mendukung integrasi dua arah dengan PenjualanApp, RentalDhyas, dan RentalDnd. Semua aplikasi berkomunikasi melalui API; database setiap aplikasi tetap terpisah.
 
 ## Aplikasi tujuan yang didukung
 
@@ -10,7 +10,7 @@ RentalAdhijasa mendukung integrasi dua arah dengan PenjualanApp, RentalDhyas, da
 | `rentaldhyas` | RentalDhyas | Menggunakan kontrak API Rental |
 | `rentaldnd` | RentalDnd | Menggunakan kontrak API Rental |
 
-RentalDhyas dan RentalDnd harus menjalankan implementasi API integrasi yang kompatibel dengan kontrak RentalAdhijasa (endpoint dan format payload di bawah). Menambahkan partner di daftar Super Admin saja tidak memasang API pada server partner.
+RentalDhyas dan RentalDnd harus menjalankan implementasi API integrasi yang kompatibel dengan kontrak RentalDhyas (endpoint dan format payload di bawah). Menambahkan partner di daftar Super Admin saja tidak memasang API pada server partner.
 
 ## Konfigurasi partner dan API Key
 
