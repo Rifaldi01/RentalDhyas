@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h3 class="mb-1">Integrasi Antar Aplikasi</h3>
-        <p class="text-muted mb-0">Kelola aplikasi yang boleh bertukar katalog dan transaksi dengan RentalAdhijasa.</p>
+        <p class="text-muted mb-0">Kelola aplikasi yang boleh bertukar katalog dan transaksi dengan RentalDhyas.</p>
     </div>
 </div>
 
@@ -51,7 +51,7 @@
             <div class="col-12">
                 <label class="form-label">API Key aplikasi tujuan</label>
                 <input type="password" name="remote_api_key" class="form-control" autocomplete="new-password" placeholder="Masukkan API Key yang diterbitkan aplikasi tujuan">
-                <small class="text-muted">Key ini digunakan RentalAdhijasa untuk membaca katalog dan menyinkronkan mapping ke aplikasi tujuan.</small>
+                <small class="text-muted">Key ini digunakan RentalDhyas untuk membaca katalog dan menyinkronkan mapping ke aplikasi tujuan.</small>
             </div>
             <div class="col-12">
                 <div class="row g-2">
