@@ -13,7 +13,7 @@ class IntegrationPartnerController extends Controller
 {
     private const SYSTEMS = [
         'penjualan' => 'PenjualanApp',
-        'rentaldhyas' => 'RentalDhyas',
+        'rentaladhijasa' => 'RentalAdhijasa',
         'rentaldnd' => 'RentalDnd',
     ];
 
@@ -38,7 +38,7 @@ class IntegrationPartnerController extends Controller
             'can_provide_items' => ['nullable', 'boolean'],
         ]);
 
-        $plainKey = 'adh_' . Str::random(64);
+        $plainKey = 'dhy_' . Str::random(64);
         $partner = IntegrationPartner::create([
             'system_code' => $data['system_code'],
             'name' => self::SYSTEMS[$data['system_code']],
