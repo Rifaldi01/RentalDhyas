@@ -75,7 +75,7 @@
                 </li>
                 <li>
                     <a href="{{ route('employe.integration.history') }}">
-                        <i class='bx bx-history'></i> Riwayat Transfer
+                        <i class='bx bx-history'></i> Riwayat Transfer Stok
                     </a>
                 </li>
             </ul>
