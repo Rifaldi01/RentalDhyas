@@ -3,57 +3,70 @@
     $maxCategory = max(1, (int) $categoryRows->max('total'));
     $rentalRows = $rentals ?? collect();
     $attentionCount = (int) ($dashboardAttentionCount ?? 0);
+    $totalUnits = (int) ($dashboardTotalItems ?? 0);
+    $availableUnits = (int) ($dashboardAvailableItems ?? 0);
+    $rentedOrUnavailable = max(0, $totalUnits - $availableUnits);
+    $availabilityPercent = $totalUnits > 0 ? (int) round(($availableUnits / $totalUnits) * 100) : 0;
 @endphp
 <style>
-.dhyas-overview{--dh-ink:#0e2a43;--dh-blue:#155078;--dh-accent:#59aafe;--dh-soft:#edf6fc;--dh-line:#e5edf4;--dh-muted:#7e91a2;color:var(--dh-ink);font-family:'DM Sans',sans-serif;background:#f5f8fb;border:1px solid #edf1f5;border-radius:20px;padding:clamp(14px,2vw,24px);min-width:0}
+.dhyas-overview{--dh-navy:#0e2a43;--dh-blue:#155078;--dh-sky:#59aafe;--dh-cyan:#45d7e8;--dh-pink:#c22b78;--dh-line:rgba(191,224,255,.2);--dh-muted:#c1d9ec;color:#f4f9ff;font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 78% 8%,rgba(116,34,196,.72),transparent 38%),radial-gradient(ellipse at 8% 95%,rgba(197,28,112,.72),transparent 38%),linear-gradient(125deg,#0e2a43 0%,#155078 48%,#1748a0 100%);border:1px solid rgba(159,211,255,.25);border-radius:20px;padding:clamp(14px,2vw,22px);min-width:0;overflow:hidden;box-shadow:0 18px 48px rgba(4,19,40,.22)}
 .dhyas-overview *{box-sizing:border-box}
-.dhyas-overview .dh-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
-.dhyas-overview .dh-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:#328fe8;text-transform:uppercase}
-.dhyas-overview h1{font:800 clamp(23px,2.4vw,31px)/1.2 Manrope,'DM Sans',sans-serif;color:var(--dh-ink);margin:6px 0}
-.dhyas-overview .dh-subtitle{font-size:12px;line-height:1.6;color:var(--dh-muted);margin:0}
-.dhyas-overview .dh-date{display:flex;align-items:center;gap:9px;white-space:nowrap;background:#fff;border:1px solid var(--dh-line);border-radius:12px;padding:10px 13px;color:#526d82;font-size:11px}
-.dhyas-overview .dh-date i{color:#328fe8;font-size:15px}
-.dhyas-overview .dh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}
-.dhyas-overview .dh-stat{min-width:0;background:#fff;border:1px solid var(--dh-line);border-radius:16px;padding:16px;box-shadow:0 4px 16px #0e2a4307}
-.dhyas-overview .dh-stat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--dh-muted);font-size:10px}
-.dhyas-overview .dh-stat-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:11px;background:var(--dh-soft);color:#17649d;font-size:17px}
-.dhyas-overview .dh-stat-value{display:block;margin:12px 0 3px;font:800 clamp(23px,2.2vw,29px) Manrope,sans-serif;color:var(--dh-ink);overflow-wrap:anywhere}
-.dhyas-overview .dh-stat-label{font-size:11px;color:#6f8293}
-.dhyas-overview .dh-stat-note{font-size:10px;color:#9aa8b4;margin-top:5px}
-.dhyas-overview .dh-main-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.9fr);gap:14px;margin-bottom:14px}
-.dhyas-overview .dh-panel{background:#fff;border:1px solid var(--dh-line);border-radius:16px;padding:17px;min-width:0;box-shadow:0 4px 16px #0e2a4306}
-.dhyas-overview .dh-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:15px}
-.dhyas-overview .dh-panel-title{font:800 14px Manrope,sans-serif;color:var(--dh-ink);margin:0}
-.dhyas-overview .dh-panel-desc{font-size:10px;color:#91a0ad;margin:5px 0 0;line-height:1.5}
-.dhyas-overview .dh-tag{font-size:9px;font-weight:800;letter-spacing:.06em;border-radius:20px;padding:5px 8px;background:var(--dh-soft);color:#17649d;white-space:nowrap}
-.dhyas-overview .dh-chart-row{display:grid;grid-template-columns:minmax(85px,120px) minmax(50px,1fr) 30px;gap:10px;align-items:center;margin:14px 0;font-size:10px;color:#61788b}
-.dhyas-overview .dh-track{height:9px;border-radius:20px;background:#edf3f7;overflow:hidden}
-.dhyas-overview .dh-fill{height:100%;border-radius:20px;background:linear-gradient(125deg,#0e2a43 0%,#155078 48%,#59aafe 100%)}
-.dhyas-overview .dh-chart-row b{text-align:right;color:var(--dh-ink);font-size:10px}
-.dhyas-overview .dh-attention-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f6}
+.dhyas-overview .dh-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:15px 17px;border:1px solid var(--dh-line);border-radius:16px;background:linear-gradient(105deg,rgba(26,126,157,.55),rgba(103,34,196,.75));box-shadow:inset 0 1px rgba(255,255,255,.1)}
+.dhyas-overview .dh-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:#9eeaff;text-transform:uppercase}
+.dhyas-overview h1{font:800 clamp(21px,2.3vw,29px)/1.2 Manrope,'DM Sans',sans-serif;color:#fff;margin:5px 0}
+.dhyas-overview .dh-subtitle{font-size:11px;line-height:1.55;color:#d5eafa;margin:0}
+.dhyas-overview .dh-date{display:flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:9px 12px;color:#e8f6ff;font-size:10px}
+.dhyas-overview .dh-date i{color:#73e8f5;font-size:14px}
+.dhyas-overview .dh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dhyas-overview .dh-stat{min-width:0;position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(18,91,125,.82),rgba(28,48,111,.88));border:1px solid rgba(190,224,255,.22);border-radius:16px;padding:15px;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.dhyas-overview .dh-stat:nth-child(2){background:linear-gradient(145deg,rgba(39,74,132,.88),rgba(66,34,131,.9))}
+.dhyas-overview .dh-stat:nth-child(3){background:linear-gradient(145deg,rgba(77,42,157,.9),rgba(103,35,195,.9))}
+.dhyas-overview .dh-stat:nth-child(4){background:linear-gradient(145deg,rgba(115,34,184,.9),rgba(84,36,169,.92))}
+.dhyas-overview .dh-stat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d5eaff;font-size:10px}
+.dhyas-overview .dh-stat-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:rgba(112,230,244,.16);color:#79e9f3;font-size:16px}
+.dhyas-overview .dh-stat-value{display:block;margin:9px 0 2px;font:800 clamp(22px,2.1vw,29px) Manrope,sans-serif;color:#fff;overflow-wrap:anywhere}
+.dhyas-overview .dh-stat-label{font-size:10px;color:#d8eaff}
+.dhyas-overview .dh-stat-note{font-size:9px;color:#a8d6ed;margin-top:5px}
+.dhyas-overview .dh-main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.9fr);gap:13px;margin-bottom:13px}
+.dhyas-overview .dh-panel{background:linear-gradient(145deg,rgba(17,65,111,.78),rgba(40,38,123,.82));border:1px solid rgba(190,224,255,.22);border-radius:16px;padding:16px;min-width:0;box-shadow:inset 0 1px rgba(255,255,255,.07)}
+.dhyas-overview .dh-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:13px}
+.dhyas-overview .dh-panel-title{font:800 13px Manrope,sans-serif;color:#fff;margin:0}
+.dhyas-overview .dh-panel-desc{font-size:9px;color:#b9d5ea;margin:5px 0 0;line-height:1.5}
+.dhyas-overview .dh-tag{font-size:8px;font-weight:800;letter-spacing:.06em;border-radius:20px;padding:5px 8px;background:rgba(78,210,235,.15);color:#9beefa;white-space:nowrap}
+.dhyas-overview .dh-chart-row{display:grid;grid-template-columns:minmax(85px,120px) minmax(50px,1fr) 28px;gap:9px;align-items:center;margin:13px 0;font-size:9px;color:#d3e7f7}
+.dhyas-overview .dh-track{height:8px;border-radius:20px;background:rgba(225,242,255,.14);overflow:hidden}
+.dhyas-overview .dh-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#36d2df,#65baff,#9b79ff);box-shadow:0 0 12px rgba(89,170,254,.35)}
+.dhyas-overview .dh-chart-row b{text-align:right;color:#fff;font-size:9px}
+.dhyas-overview .dh-attention-item{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid rgba(220,240,255,.13)}
 .dhyas-overview .dh-attention-item:last-child{border-bottom:0;padding-bottom:0}
-.dhyas-overview .dh-attention-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#fff4e9;color:#d68a34}
+.dhyas-overview .dh-attention-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:rgba(255,198,91,.16);color:#ffd36e}
 .dhyas-overview .dh-attention-copy{min-width:0;flex:1}
-.dhyas-overview .dh-attention-copy strong{display:block;font-size:11px;color:#334e63;line-height:1.4}
-.dhyas-overview .dh-attention-copy small{display:block;color:#91a0ad;font-size:9px;margin-top:3px}
-.dhyas-overview .dh-attention-count{font-size:9px;font-weight:800;border-radius:20px;padding:5px 7px;background:#fff4e9;color:#bd792c;white-space:nowrap}
-.dhyas-overview .dh-bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-.dhyas-overview .dh-summary-line{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f0f3f6;font-size:10px;color:#718597}
+.dhyas-overview .dh-attention-copy strong{display:block;font-size:10px;color:#fff;line-height:1.4}
+.dhyas-overview .dh-attention-copy small{display:block;color:#b5d2e8;font-size:8px;margin-top:3px}
+.dhyas-overview .dh-attention-count{font-size:9px;font-weight:800;border-radius:20px;padding:5px 7px;background:rgba(255,191,89,.16);color:#ffdc8e;white-space:nowrap}
+.dhyas-overview .dh-bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.dhyas-overview .dh-summary-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(220,240,255,.13);font-size:9px;color:#c1d9ec}
 .dhyas-overview .dh-summary-line:last-child{border-bottom:0}
-.dhyas-overview .dh-summary-line strong{color:var(--dh-ink);font-size:11px;text-align:right}
-.dhyas-overview .dh-action{display:flex;align-items:center;gap:10px;text-decoration:none;color:#39576d;padding:9px 0;border-bottom:1px solid #f0f3f6;font-size:10px;font-weight:700}
+.dhyas-overview .dh-summary-line strong{color:#fff;font-size:10px;text-align:right}
+.dhyas-overview .dh-action{display:flex;align-items:center;gap:9px;text-decoration:none;color:#e2f2ff;padding:8px 0;border-bottom:1px solid rgba(220,240,255,.13);font-size:9px;font-weight:700}
 .dhyas-overview .dh-action:last-child{border-bottom:0}
-.dhyas-overview .dh-action i:first-child{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--dh-soft);color:#17649d;font-size:14px}
-.dhyas-overview .dh-action i:last-child{margin-left:auto;color:#9aabba}
+.dhyas-overview .dh-action i:first-child{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(73,211,230,.16);color:#80e7f2;font-size:13px}
+.dhyas-overview .dh-action i:last-child{margin-left:auto;color:#a7c9e3}
 .dhyas-overview .dh-table-wrap{overflow-x:auto}
-.dhyas-overview table{width:100%;border-collapse:collapse;min-width:520px;font-size:10px}
-.dhyas-overview th{text-align:left;color:#8b9aa7;font-size:9px;text-transform:uppercase;letter-spacing:.07em;padding:10px 8px;border-bottom:1px solid var(--dh-line)}
-.dhyas-overview td{padding:11px 8px;border-bottom:1px solid #f0f3f6;color:#536d81}
-.dhyas-overview .dh-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf6fc;color:#17649d;font-size:9px;font-weight:800}
-.dhyas-overview .dh-empty{padding:18px 8px;text-align:center;color:#91a0ad;font-size:10px}
+.dhyas-overview table{width:100%;border-collapse:collapse;min-width:500px;font-size:9px}
+.dhyas-overview th{text-align:left;color:#a9cce4;font-size:8px;text-transform:uppercase;letter-spacing:.07em;padding:9px 7px;border-bottom:1px solid rgba(220,240,255,.2)}
+.dhyas-overview td{padding:10px 7px;border-bottom:1px solid rgba(220,240,255,.12);color:#e1effb}
+.dhyas-overview .dh-status{display:inline-block;padding:4px 8px;border-radius:20px;background:rgba(65,218,225,.16);color:#9cf4f1;font-size:8px;font-weight:800}
+.dhyas-overview .dh-empty{padding:16px 8px;text-align:center;color:#bad3e7;font-size:9px}
+.dhyas-overview .dh-unit-ring{width:94px;height:94px;border-radius:50%;margin:5px auto 12px;display:grid;place-items:center;background:conic-gradient(#39d5e6 0 {{ $availabilityPercent }}%,#32c89a {{ $availabilityPercent }}% 100%);position:relative}
+.dhyas-overview .dh-unit-ring:before{content:"";position:absolute;inset:13px;border-radius:50%;background:#263b91}
+.dhyas-overview .dh-unit-ring span{position:relative;font:800 17px Manrope,sans-serif;color:#fff}
+.dhyas-overview .dh-legend{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#d5e8f7;padding:4px 0}
+.dhyas-overview .dh-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#39d5e6}
+.dhyas-overview .dh-dot.alt{background:#32c89a}
 @media(max-width:1050px){.dhyas-overview .dh-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.dhyas-overview .dh-main-grid{grid-template-columns:1fr}.dhyas-overview .dh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.dhyas-overview{padding:12px;border-radius:14px}.dhyas-overview .dh-top{align-items:flex-start;flex-direction:column;margin-bottom:14px}.dhyas-overview .dh-date{white-space:normal}.dhyas-overview .dh-stats{gap:8px}.dhyas-overview .dh-stat{padding:12px}.dhyas-overview .dh-stat-value{font-size:23px}.dhyas-overview .dh-bottom-grid{grid-template-columns:1fr}.dhyas-overview .dh-panel{padding:14px}}
+@media(max-width:560px){.dhyas-overview{padding:10px;border-radius:14px}.dhyas-overview .dh-top{align-items:flex-start;flex-direction:column;margin-bottom:11px;padding:13px}.dhyas-overview .dh-date{white-space:normal}.dhyas-overview .dh-stats{gap:8px}.dhyas-overview .dh-stat{padding:11px}.dhyas-overview .dh-stat-value{font-size:21px}.dhyas-overview .dh-bottom-grid{grid-template-columns:1fr}.dhyas-overview .dh-panel{padding:13px}.dhyas-overview .dh-chart-row{grid-template-columns:80px minmax(40px,1fr) 24px;gap:7px}}
 </style>
 <div class="dhyas-overview">
     <header class="dh-top">
@@ -68,17 +81,17 @@
     <section class="dh-stats">
         @foreach($dashboardMetrics as $metric)
             <article class="dh-stat">
-                <div class="dh-stat-head"><span class="dh-stat-icon"><i class="bi {{ $metric['icon'] }}"></i></span><span>{{ $metric['eyebrow'] ?? 'RINGKASAN' }}</span></div>
+                <div class="dh-stat-head"><span>{{ $metric['label'] }}</span><span class="dh-stat-icon"><i class="bi {{ $metric['icon'] }}"></i></span></div>
                 <strong class="dh-stat-value">{{ number_format((int) $metric['value'], 0, ',', '.') }}</strong>
-                <div class="dh-stat-label">{{ $metric['label'] }}</div>
-                <div class="dh-stat-note">{{ $metric['note'] ?? 'Data operasional aplikasi' }}</div>
+                <div class="dh-stat-label">{{ $metric['eyebrow'] ?? 'RINGKASAN' }}</div>
+                <div class="dh-stat-note">{{ $metric['note'] ?? 'Ringkasan data operasional' }}</div>
             </article>
         @endforeach
     </section>
 
     <div class="dh-main-grid">
         <section class="dh-panel">
-            <div class="dh-panel-head"><div><h2 class="dh-panel-title">Komposisi inventaris</h2><p class="dh-panel-desc">Jumlah unit pada setiap kategori inventaris.</p></div><span class="dh-tag">DATA INVENTARIS</span></div>
+            <div class="dh-panel-head"><div><h2 class="dh-panel-title">Komposisi inventaris</h2><p class="dh-panel-desc">Jumlah unit pada setiap kategori inventaris.</p></div><span class="dh-tag">INVENTARIS</span></div>
             @forelse($categoryRows as $categoryRow)
                 <div class="dh-chart-row">
                     <span>{{ \Illuminate\Support\Str::limit(optional($categoryRow->cat)->name ?? 'Tanpa kategori', 18) }}</span>
@@ -91,19 +104,19 @@
         </section>
 
         <section class="dh-panel">
-            <div class="dh-panel-head"><div><h2 class="dh-panel-title">Perlu perhatian</h2><p class="dh-panel-desc">Prioritas operasional yang perlu dipantau.</p></div><span class="dh-tag">MONITORING</span></div>
-            <div class="dh-attention-item"><span class="dh-attention-icon"><i class="bi bi-calendar2-week"></i></span><div class="dh-attention-copy"><strong>{{ $dashboardDueLabel }}</strong><small>Jadwal pengembalian dalam rentang pemantauan</small></div><span class="dh-attention-count">{{ $attentionCount }}</span></div>
-            <div class="dh-attention-item"><span class="dh-attention-icon"><i class="bi bi-exclamation-triangle"></i></span><div class="dh-attention-copy"><strong>{{ $dashboardIssueLabel }}</strong><small>Rental berstatus kendala / perlu tindak lanjut</small></div><span class="dh-attention-count">{{ (int) ($dashboardIssueCount ?? 0) }}</span></div>
-            <div class="dh-attention-item"><span class="dh-attention-icon"><i class="bi bi-tools"></i></span><div class="dh-attention-copy"><strong>Unit dalam perawatan</strong><small>Unit yang sedang tidak siap digunakan</small></div><span class="dh-attention-count">{{ (int) ($dashboardMaintenanceCount ?? 0) }}</span></div>
+            <div class="dh-panel-head"><div><h2 class="dh-panel-title">Status ketersediaan unit</h2><p class="dh-panel-desc">Perbandingan unit tersedia dan tidak tersedia.</p></div><span class="dh-tag">KONDISI ASET</span></div>
+            <div class="dh-unit-ring"><span>{{ $availabilityPercent }}%</span></div>
+            <div class="dh-legend"><span><i class="dh-dot"></i>Tersedia</span><strong>{{ number_format($availableUnits,0,',','.') }}</strong></div>
+            <div class="dh-legend"><span><i class="dh-dot alt"></i>Digunakan / lainnya</span><strong>{{ number_format($rentedOrUnavailable,0,',','.') }}</strong></div>
         </section>
     </div>
 
     <div class="dh-bottom-grid">
         <section class="dh-panel">
-            <div class="dh-panel-head"><div><h2 class="dh-panel-title">Kesiapan aset</h2><p class="dh-panel-desc">Ringkasan kondisi inventaris.</p></div></div>
-            <div class="dh-summary-line"><span>Total unit terdata</span><strong>{{ number_format((int) ($dashboardTotalItems ?? 0),0,',','.') }}</strong></div>
-            <div class="dh-summary-line"><span>Unit tersedia</span><strong>{{ number_format((int) ($dashboardAvailableItems ?? 0),0,',','.') }}</strong></div>
-            <div class="dh-summary-line"><span>Unit perawatan</span><strong>{{ number_format((int) ($dashboardMaintenanceCount ?? 0),0,',','.') }}</strong></div>
+            <div class="dh-panel-head"><div><h2 class="dh-panel-title">Perlu perhatian</h2><p class="dh-panel-desc">Prioritas operasional yang perlu dipantau.</p></div><span class="dh-tag">MONITORING</span></div>
+            <div class="dh-attention-item"><span class="dh-attention-icon"><i class="bi bi-calendar2-week"></i></span><div class="dh-attention-copy"><strong>{{ $dashboardDueLabel }}</strong><small>Jadwal pengembalian dalam periode pemantauan</small></div><span class="dh-attention-count">{{ $attentionCount }}</span></div>
+            <div class="dh-attention-item"><span class="dh-attention-icon"><i class="bi bi-exclamation-triangle"></i></span><div class="dh-attention-copy"><strong>{{ $dashboardIssueLabel }}</strong><small>Rental perlu tindak lanjut</small></div><span class="dh-attention-count">{{ (int) ($dashboardIssueCount ?? 0) }}</span></div>
+            <div class="dh-attention-item"><span class="dh-attention-icon"><i class="bi bi-tools"></i></span><div class="dh-attention-copy"><strong>Unit dalam perawatan</strong><small>Unit yang sedang tidak siap digunakan</small></div><span class="dh-attention-count">{{ (int) ($dashboardMaintenanceCount ?? 0) }}</span></div>
         </section>
         <section class="dh-panel">
             <div class="dh-panel-head"><div><h2 class="dh-panel-title">Akses cepat</h2><p class="dh-panel-desc">Modul sesuai hak akses Anda.</p></div></div>
@@ -122,8 +135,8 @@
     </div>
 
     @if($rentalRows->isNotEmpty())
-    <section class="dh-panel" style="margin-top:14px">
-        <div class="dh-panel-head"><div><h2 class="dh-panel-title">Jadwal pengembalian terdekat</h2><p class="dh-panel-desc">Rental aktif yang masuk periode pemantauan.</p></div><span class="dh-tag">{{ $rentalRows->count() }} JADWAL</span></div>
+    <section class="dh-panel" style="margin-top:13px">
+        <div class="dh-panel-head"><div><h2 class="dh-panel-title">Penyewaan terbaru</h2><p class="dh-panel-desc">Daftar rental aktif yang perlu dipantau.</p></div><span class="dh-tag">{{ $rentalRows->count() }} DATA</span></div>
         <div class="dh-table-wrap"><table><thead><tr><th>Pelanggan / Perusahaan</th><th>No. PO</th><th>Accessories</th><th>Tanggal kembali</th><th>Status</th></tr></thead><tbody>
         @foreach($rentalRows as $rentalRow)
             <tr><td><strong>{{ $rentalRow->name_company ?? 'Pelanggan' }}</strong></td><td>{{ $rentalRow->no_po ?? '-' }}</td><td>{{ \Illuminate\Support\Str::limit($rentalRow->access ?? '-', 32) }}</td><td>{{ $rentalRow->date_end ? \Carbon\Carbon::parse($rentalRow->date_end)->translatedFormat('d M Y') : '-' }}</td><td><span class="dh-status">Aktif</span></td></tr>
