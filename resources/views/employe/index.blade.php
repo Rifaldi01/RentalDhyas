@@ -20,6 +20,28 @@
 .dashx .action{display:flex;align-items:center;gap:12px;text-decoration:none;color:#294b65;border:1px solid #eaf1f7;border-radius:12px;padding:12px;margin:9px 0;transition:.2s}.dashx .action:hover{border-color:#8cc8ff;background:#f5fbff;transform:translateX(3px)}.dashx .action i:first-child{width:34px;height:34px;display:grid;place-items:center;background:#edf7ff;color:#328fe8;border-radius:10px;font-size:17px}.dashx .action span{font-size:12px;font-weight:700}.dashx .action i:last-child{margin-left:auto;color:#8aa0b1}
 .dashx .table-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dashx .search{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:12px 'DM Sans';outline:none;min-width:190px}.dashx .search:focus{border-color:#59aafe;box-shadow:0 0 0 3px #59aafe20}.dashx table{width:100%;border-collapse:collapse;font-size:12px}.dashx th{text-align:left;color:#8a9bab;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:11px 8px;border-bottom:1px solid var(--line)}.dashx td{padding:12px 8px;border-bottom:1px solid #eff4f8;color:#4d667a}.dashx .pill{background:#eaf6ff;color:#17649d;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}.dashx .empty{padding:24px;text-align:center;color:#91a1af;font-size:12px}
 @media(max-width:900px){.dashx .metrics{grid-template-columns:repeat(2,1fr)}.dashx .grid{grid-template-columns:1fr}.dashx .mast{align-items:flex-start;flex-direction:column}}@media(max-width:520px){.dashx .metrics{gap:8px}.dashx .metric{padding:12px}.dashx .metric b{font-size:23px}.dashx .hero{padding:20px}.dashx .stamp{white-space:normal}}
+
+/* Dashboard refresh: Dhyas identity */
+.dashx{--ink:#0e2a43;--accent:#59aafe;--soft:#edf6fc;--line:#e2edf5;background:#f6f9fc;padding:18px;border-radius:18px}
+.dashx .hero{display:none}
+.dashx .mast{align-items:center;padding:4px 2px 18px}
+.dashx .eyebrow{color:#328fe8}
+.dashx h1{font-size:clamp(24px,2.6vw,32px);font-weight:800;color:#0e2a43}
+.dashx .stamp{border-radius:12px;box-shadow:0 3px 14px #0e2a4308}
+.dashx .metrics{gap:14px;margin:0 0 16px}
+.dashx .metric{border-radius:16px;padding:18px;box-shadow:0 4px 18px #0e2a4308}
+.dashx .metric-icon{background:#edf6fc;color:#17649d}
+.dashx .metric b,.dashx .metric-value{color:#0e2a43}
+.dashx .grid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px}
+.dashx .panel{border-radius:16px;padding:19px;box-shadow:0 4px 18px #0e2a4308}
+.dashx .panel h2{color:#0e2a43}
+.dashx .fill{background:linear-gradient(125deg,#0e2a43 0%,#155078 48%,#59aafe 100%)}
+.dashx .action{border-radius:11px}
+.dashx .action i:first-child{background:#edf6fc;color:#17649d}
+.dashx .pill{background:#edf6fc;color:#17649d}
+.dashx .search{border-radius:10px;padding:9px 11px}
+@media(max-width:900px){.dashx .grid{grid-template-columns:1fr}}
+
 </style>
 <div class="dashx">
 <header class="mast"><div><div class="eyebrow">BUSINESS INTELLIGENCE / OVERVIEW</div><h1>Warehouse & Asset Control</h1><div class="sub">Prioritaskan kesiapan unit, pemeliharaan, dan jadwal pengembalian barang rental.</div></div><div class="stamp"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('l, d F Y') }}</div></header>
