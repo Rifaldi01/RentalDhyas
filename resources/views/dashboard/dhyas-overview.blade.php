@@ -67,6 +67,17 @@
 @media(max-width:1050px){.dhyas-overview .dh-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.dhyas-overview .dh-main-grid{grid-template-columns:1fr}.dhyas-overview .dh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.dhyas-overview{padding:10px;border-radius:14px}.dhyas-overview .dh-top{align-items:flex-start;flex-direction:column;margin-bottom:11px;padding:13px}.dhyas-overview .dh-date{white-space:normal}.dhyas-overview .dh-stats{gap:8px}.dhyas-overview .dh-stat{padding:11px}.dhyas-overview .dh-stat-value{font-size:21px}.dhyas-overview .dh-bottom-grid{grid-template-columns:1fr}.dhyas-overview .dh-panel{padding:13px}.dhyas-overview .dh-chart-row{grid-template-columns:80px minmax(40px,1fr) 24px;gap:7px}}
+
+/* Match the reference's integrated navigation shell only while a Dhyas dashboard is visible. */
+.wrapper:has(.dhyas-overview) .sidebar-wrapper{background:linear-gradient(180deg,#087b91 0%,#124d72 42%,#7d155f 100%)!important;box-shadow:8px 0 30px rgba(4,18,38,.18)}
+.wrapper:has(.dhyas-overview) .sidebar-wrapper .sidebar-header{background:rgba(3,36,62,.2);border-bottom:1px solid rgba(220,245,255,.18)}
+.wrapper:has(.dhyas-overview) .sidebar-wrapper .logo-text,.wrapper:has(.dhyas-overview) .sidebar-wrapper .menu-title,.wrapper:has(.dhyas-overview) .sidebar-wrapper .parent-icon{color:#f2f9ff!important}
+.wrapper:has(.dhyas-overview) .sidebar-wrapper .metismenu a{color:#e0f3ff!important;border-radius:10px;margin:2px 10px;padding-left:12px}
+.wrapper:has(.dhyas-overview) .sidebar-wrapper .metismenu a:hover,.wrapper:has(.dhyas-overview) .sidebar-wrapper .metismenu li.mm-active>a{background:rgba(124,218,255,.2)!important;color:#fff!important}
+.wrapper:has(.dhyas-overview) .sidebar-wrapper .menu-label{color:#b6e5f3!important}
+.wrapper:has(.dhyas-overview) header .navbar{background:linear-gradient(105deg,#087b91 0%,#253c8d 55%,#7022b6 100%)!important;border-bottom:1px solid rgba(200,230,255,.2)}
+.wrapper:has(.dhyas-overview) .page-wrapper{background:#0e2a43}
+.wrapper:has(.dhyas-overview) .page-content{background:transparent}
 </style>
 <div class="dhyas-overview">
     <header class="dh-top">
