@@ -1,31 +1,15 @@
 @extends('layouts.app')
 @section('content')
-@php
-    $dashboardRoleLabel = 'GUDANG';
-    $dashboardTitle = 'Warehouse & Asset Control';
-    $dashboardSubtitle = 'Pantau kesiapan unit, pemeliharaan, pengiriman, dan pengembalian barang rental.';
-    $dashboardActiveRentals = (int) ($rental ?? 0);
-    $dashboardCompletedRentals = (int) ($history ?? 0);
-    $dashboardIssueCount = (int) ($problem ?? 0);
-    $dashboardMaintenanceCount = (int) ($maintenance ?? 0);
-    $dashboardCustomers = (int) ($customer ?? 0);
-    $dashboardTotalItems = (int) ($item ?? 0);
-    $dashboardAvailableItems = (int) (($itemsByCategory ?? collect())->sum('available'));
-    $dashboardAttentionCount = (int) ($jumlah ?? 0);
-    $dashboardDueLabel = 'Rental mendekati tanggal kembali';
-    $dashboardIssueLabel = 'Rental perlu pemeriksaan';
-    $dashboardMetrics = [
-        ['label'=>'Total item','value'=>$dashboardTotalItems,'icon'=>'bi-box-seam','eyebrow'=>'INVENTARIS'],
-        ['label'=>'Unit perawatan','value'=>$dashboardMaintenanceCount,'icon'=>'bi-tools','eyebrow'=>'KONDISI ASET'],
-        ['label'=>'Rental aktif','value'=>$dashboardActiveRentals,'icon'=>'bi-truck','eyebrow'=>'PENGIRIMAN'],
-        ['label'=>'Segera kembali','value'=>$dashboardAttentionCount,'icon'=>'bi-arrow-return-left','eyebrow'=>'PENGEMBALIAN'],
-    ];
-    $dashboardActions = [
-        ['route'=>'employe.item.index','label'=>'Daftar item','icon'=>'bi-upc-scan'],
-        ['route'=>'employe.acces','label'=>'Accessories','icon'=>'bi-boxes'],
-        ['route'=>'employe.integration.incoming','label'=>'Permintaan stok masuk','icon'=>'bi-box-arrow-in-down'],
-        ['route'=>'employe.integration.outgoing','label'=>'Pengiriman barang','icon'=>'bi-truck'],
-    ];
-@endphp
-@include('dashboard.dhyas-overview')
+@php($cats=$itemsByCategory??collect()) @php($total=(int)($item??0)) @php($available=(int)$cats->sum('available')) @php($percent=$total?round($available/$total*100):0)
+@php($actions=[['employe.item.index','Kelola inventaris','Data unit dan identitas barang','bi-upc-scan'],['employe.acces','Stok accessories','Pantau ketersediaan accessories','bi-boxes'],['employe.integration.incoming','Permintaan stok masuk','Periksa permintaan partner','bi-box-arrow-in-down'],['employe.integration.outgoing','Pengiriman barang','Pantau proses pengiriman','bi-truck']])
+<style>
+.dhy-wh{background:#edf6fc;border:1px solid #d9eaf5;border-radius:12px;padding:20px;color:#173b56}.dhy-wh *{box-sizing:border-box}.dhy-wh .hero{background:linear-gradient(110deg,#102f4b,#17618c);color:#fff;border-radius:11px;padding:18px;margin-bottom:13px;display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.dhy-wh h1{font-size:24px;font-weight:800;color:#fff;margin:5px 0}.dhy-wh h2{font-size:13px;font-weight:800;color:#123c5a;margin:0 0 5px}.dhy-wh p{font-size:10px;color:#7992a5;margin:3px 0 12px}.dhy-wh .eyebrow{font-size:9px;letter-spacing:.15em;color:#8de8ef;font-weight:800}.dhy-wh .date{font-size:10px;color:#e7f8ff;white-space:nowrap}.dhy-wh .layout{display:grid;grid-template-columns:1.4fr .8fr;gap:12px}.dhy-wh .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.dhy-wh .kpi,.dhy-wh .panel{background:#fff;border:1px solid #dcebf5;border-radius:10px;padding:14px;min-width:0}.dhy-wh .kpi i{color:#168db4;font-size:18px}.dhy-wh .kpi span{display:block;color:#668198;font-size:10px;margin-top:9px}.dhy-wh .kpi strong{display:block;color:#123c5a;font-size:24px;margin-top:2px}.dhy-wh .meter{height:11px;background:#e8f1f7;margin:15px 0 8px;border-radius:3px;overflow:hidden}.dhy-wh .meter b{display:block;height:100%;background:linear-gradient(90deg,#59aafe,#1db8c9)}.dhy-wh .percent{font-size:30px;color:#155078;font-weight:800}.dhy-wh .legend{display:flex;justify-content:space-between;padding:6px 0;font-size:10px;color:#688197}.dhy-wh .legend b{color:#173b56}.dhy-wh .category{display:grid;grid-template-columns:110px 1fr 25px;gap:8px;align-items:center;margin:13px 0;font-size:10px;color:#55738a}.dhy-wh .track{height:7px;background:#edf3f7;border-radius:2px;overflow:hidden}.dhy-wh .track b{display:block;height:100%;background:#208eb5}.dhy-wh .actions{display:grid;gap:7px}.dhy-wh .action{display:grid;grid-template-columns:32px 1fr 12px;align-items:center;gap:9px;padding:9px;border:1px solid #e5eef5;border-radius:8px;text-decoration:none;color:#174663}.dhy-wh .action>i:first-child{display:grid;place-items:center;width:32px;height:32px;background:#e8f7fc;color:#1688ad;border-radius:7px}.dhy-wh .action strong{display:block;font-size:10px}.dhy-wh .action small{display:block;color:#8097a8;font-size:8px;margin-top:2px}.dhy-wh .wide{grid-column:1/-1}.dhy-wh .empty{text-align:center;color:#8ba0af;font-size:10px;padding:12px}
+@media(max-width:800px){.dhy-wh .layout{grid-template-columns:1fr}}@media(max-width:520px){.dhy-wh{padding:10px}.dhy-wh .hero{align-items:flex-start;flex-direction:column;padding:14px}.dhy-wh .kpi{padding:10px}.dhy-wh .kpi strong{font-size:21px}}
+</style>
+<div class="dhy-wh"><header class="hero"><div><div class="eyebrow">DHYAS · WAREHOUSE CONTROL</div><h1>Pusat Kendali Gudang</h1><p style="color:#d5eaf7;margin:0">Pantau kondisi unit, kapasitas inventaris, dan alur perpindahan barang.</p></div><span class="date"><i class="bi bi-calendar3"></i> {{ now()->translatedFormat('l, d F Y') }}</span></header>
+<div class="layout"><section class="kpis"><article class="kpi"><i class="bi bi-upc-scan"></i><span>Total unit terdaftar</span><strong>{{ number_format($total,0,',','.') }}</strong></article><article class="kpi"><i class="bi bi-check2-circle"></i><span>Unit siap digunakan</span><strong>{{ number_format($available,0,',','.') }}</strong></article><article class="kpi"><i class="bi bi-wrench-adjustable"></i><span>Unit dalam perawatan</span><strong>{{ number_format((int)($maintenance??0),0,',','.') }}</strong></article><article class="kpi"><i class="bi bi-arrow-left-right"></i><span>Rental mendekati kembali</span><strong>{{ number_format((int)($jumlah??0),0,',','.') }}</strong></article></section>
+<section class="panel"><h2>Tingkat kesiapan inventaris</h2><p>Proporsi unit yang saat ini tersedia.</p><div class="percent">{{ $percent }}%</div><div class="meter"><b style="width:{{ $percent }}%"></b></div><div class="legend"><span>Siap digunakan</span><b>{{ $available }}</b></div><div class="legend"><span>Digunakan / status lain</span><b>{{ max(0,$total-$available) }}</b></div></section>
+<section class="panel"><h2>Inventaris per kategori</h2><p>Jumlah unit pada setiap kelompok.</p>@forelse($cats as $cat)<div class="category"><span>{{ \Illuminate\Support\Str::limit(optional($cat->cat)->name??'Tanpa kategori',18) }}</span><div class="track"><b style="width:{{ $total?min(100,$cat->total/$total*100):0 }}%"></b></div><strong>{{ $cat->total }}</strong></div>@empty<div class="empty">Data kategori belum tersedia.</div>@endforelse</section>
+<section class="panel"><h2>Operasional gudang</h2><p>Akses langsung ke pekerjaan utama.</p><div class="actions">@foreach($actions as $action) @if(\Illuminate\Support\Facades\Route::has($action[0]))<a class="action" href="{{ route($action[0]) }}"><i class="bi {{ $action[3] }}"></i><span><strong>{{ $action[1] }}</strong><small>{{ $action[2] }}</small></span><i class="bi bi-chevron-right"></i></a>@endif @endforeach</div></section>
+<section class="panel wide"><h2>Ringkasan aktivitas rental</h2><p>Konteks beban kerja yang memengaruhi kesiapan stok.</p><div class="legend"><span>Rental berjalan</span><b>{{ number_format((int)($rental??0),0,',','.') }}</b></div><div class="legend"><span>Rental selesai</span><b>{{ number_format((int)($history??0),0,',','.') }}</b></div><div class="legend"><span>Rental perlu pemeriksaan</span><b>{{ number_format((int)($problem??0),0,',','.') }}</b></div><div class="legend"><span>Total pelanggan</span><b>{{ number_format((int)($customer??0),0,',','.') }}</b></div></section></div></div>
 @endsection
