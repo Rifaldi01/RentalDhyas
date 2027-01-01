@@ -78,6 +78,34 @@
 .wrapper:has(.dhyas-overview) header .navbar{background:linear-gradient(105deg,#087b91 0%,#253c8d 55%,#7022b6 100%)!important;border-bottom:1px solid rgba(200,230,255,.2)}
 .wrapper:has(.dhyas-overview) .page-wrapper{background:#0e2a43}
 .wrapper:has(.dhyas-overview) .page-content{background:transparent}
+
+/* Dhyas: bright technical operations workspace with sky-blue surfaces and navy navigation. */
+.dhyas-overview{--dh-line:#d8eafa;--dh-muted:#58738c;color:#12334d;background:linear-gradient(145deg,#f4faff 0%,#e8f4fc 100%);border:1px solid #d8eafa;box-shadow:0 16px 42px rgba(14,42,67,.09)}
+.dhyas-overview .dh-top{background:linear-gradient(110deg,#0e2a43 0%,#155078 72%,#247eaa 100%);border:0;box-shadow:0 10px 25px rgba(14,42,67,.16)}
+.dhyas-overview .dh-panel{background:#fff;border:1px solid #dcebf6;box-shadow:0 8px 22px rgba(14,42,67,.045)}
+.dhyas-overview .dh-panel-title,.dhyas-overview .dh-stat-value,.dhyas-overview .dh-summary-line strong{color:#12334d}
+.dhyas-overview .dh-panel-desc,.dhyas-overview .dh-chart-row,.dhyas-overview .dh-summary-line{color:#617b91}
+.dhyas-overview .dh-stat{background:linear-gradient(145deg,#fff,#eef8ff);border:1px solid #d8eafa;box-shadow:0 7px 18px rgba(14,42,67,.04)}
+.dhyas-overview .dh-stat:nth-child(2){background:linear-gradient(145deg,#fff,#edf7ff)}
+.dhyas-overview .dh-stat:nth-child(3){background:linear-gradient(145deg,#fff,#eaf8fb)}
+.dhyas-overview .dh-stat:nth-child(4){background:linear-gradient(145deg,#fff,#f0f5ff)}
+.dhyas-overview .dh-stat-head,.dhyas-overview .dh-stat-label{color:#45647d}
+.dhyas-overview .dh-stat-note{color:#7893a8}
+.dhyas-overview .dh-stat-icon{background:#e5f5ff;color:#1687bd}
+.dhyas-overview .dh-tag{background:#e7f6fc;color:#147da8}
+.dhyas-overview .dh-track{background:#e8f1f7}.dhyas-overview .dh-fill{background:linear-gradient(90deg,#59aafe,#25c4d8);box-shadow:none}
+.dhyas-overview .dh-attention-item{border-color:#e7eff5}.dhyas-overview .dh-attention-icon{background:#fff4dc;color:#bd8120}
+.dhyas-overview .dh-attention-copy strong{color:#173c58}.dhyas-overview .dh-attention-copy small{color:#7890a3}
+.dhyas-overview .dh-attention-count{background:#fff3d9;color:#9a6818}
+.dhyas-overview .dh-action{color:#17405d;border-color:#e7eff5}.dhyas-overview .dh-action i:first-child{background:#e6f6ff;color:#1687bd}.dhyas-overview .dh-action i:last-child{color:#8ba7ba}
+.dhyas-overview .dh-summary-line{border-color:#e7eff5}
+.dhyas-overview th{color:#6b879c;border-color:#e1edf5}.dhyas-overview td{color:#23445d;border-color:#edf3f7}.dhyas-overview .dh-status{background:#e5f7f7;color:#148b91}
+.dhyas-overview .dh-empty{color:#7890a3}.dhyas-overview .dh-unit-ring:before{background:#fff}.dhyas-overview .dh-unit-ring span{color:#12334d}
+.dhyas-overview .dh-legend{color:#617b91}.dhyas-overview .dh-dot{background:#59aafe}.dhyas-overview .dh-dot.alt{background:#25c4a5}
+.wrapper:has(.dhyas-overview) .sidebar-wrapper{background:linear-gradient(180deg,#0e2a43 0%,#155078 58%,#1a7798 100%)!important}
+.wrapper:has(.dhyas-overview) header .navbar{background:linear-gradient(100deg,#0e2a43,#155078 70%,#247eaa)!important}
+.wrapper:has(.dhyas-overview) .page-wrapper{background:#edf5fb}
+
 </style>
 <div class="dhyas-overview">
     <header class="dh-top">
