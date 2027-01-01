@@ -81,7 +81,7 @@
                                     </a>
                                 @endforeach
                             </div>
-                            @if(Auth::user()->hasRole('employe'))
+                            @if(Auth::check() && Auth::user()->hasRole('employe'))
                                 <a class="dropdown-item text-center small fw-semibold mt-1" href="{{ route('employe.integration.incoming') }}">Lihat permintaan masuk</a>
                             @endif
                         </div>
@@ -96,6 +96,7 @@
                     </li>
                 </ul>
             </div>
+            @auth
             <div class="user-box dropdown px-3">
                 <a class="d-flex align-items-center nav-link dropdown-toggle gap-3 dropdown-toggle-nocaret"
                    href="#"
@@ -145,6 +146,7 @@
                     @csrf
                 </form>
             </div>
+            @endauth
                 </nav>
     </div>
 </header>
@@ -449,7 +451,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    @if(auth()->user()->hasRole('employe'))
+    @if(auth()->check() && auth()->user()->hasRole('employe'))
     if (window.Echo) {
         window.Echo.private('integration.rental.user.{{ auth()->id() }}')
             .listen('.integration.transfer.shipped', function (event) {
