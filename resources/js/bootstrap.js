@@ -24,8 +24,8 @@ window.Pusher = Pusher;
 const pusherCluster = import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'ap1';
 const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY ?? '5af8b56c9ba705ddfb37';
 
-// This installation is served from /rentalAdhijasa/public, not the web root.
-const broadcastingAuthEndpoint = `${window.location.origin}/rentalAdhijasa/public/broadcasting/auth`;
+// Resolve the auth endpoint from the current application's origin.
+const broadcastingAuthEndpoint = `${window.location.origin}/broadcasting/auth`;
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
 window.Echo = new Echo({
