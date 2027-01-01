@@ -25,7 +25,44 @@ class IntegrationTransfer extends Model
             }
 
             \Illuminate\Support\Facades\DB::afterCommit(function () use ($transfer) {
-                event(new \App\Events\IntegrationTransferUpdated($transfer));
+                // Broadcast failure must not prevent Web Push delivery.
+                try {
+                    event(new \App\Events\IntegrationTransferUpdated($transfer));
+                } catch (\Throwable $exception) {
+                    \Illuminate\Support\Facades\Log::error(
+                        'Broadcast incoming integration transfer gagal.',
+                        [
+                            'transfer_id' => $transfer->id,
+                            'transfer_uuid' => $transfer->transfer_uuid,
+                            'error' => $exception->getMessage(),
+                        ]
+                    );
+                }
+
+                // Send Web Push independently from the broadcast.
+                try {
+                    $partnerName = IntegrationPartner::where(
+                        'system_code',
+                        $transfer->requester_system
+                    )->value('name') ?: $transfer->requester_system;
+
+                    \App\Support\IntegrationPush::send(
+                        \App\Models\User::role('employe')->get(),
+                        'Permintaan barang baru',
+                        'Ada permintaan barang dari '.$partnerName.'.',
+                        route('employe.integration.incoming'),
+                        'rental-transfer-'.$transfer->transfer_uuid
+                    );
+                } catch (\Throwable $exception) {
+                    \Illuminate\Support\Facades\Log::error(
+                        'Web Push incoming integration transfer gagal diproses.',
+                        [
+                            'transfer_id' => $transfer->id,
+                            'transfer_uuid' => $transfer->transfer_uuid,
+                            'error' => $exception->getMessage(),
+                        ]
+                    );
+                }
             });
         });
 
@@ -38,21 +75,7 @@ class IntegrationTransfer extends Model
                 event(new \App\Events\IntegrationTransferUpdated($transfer));
             });
         });
-        static::created(function (self $transfer) {
-            if ($transfer->direction !== 'incoming') {
-                return;
-            }
 
-            \Illuminate\Support\Facades\DB::afterCommit(function () use ($transfer) {
-                \App\Support\IntegrationPush::send(
-                    \App\Models\User::role('employe')->get(),
-                    'Permintaan barang baru',
-                    'Ada permintaan barang dari '.(IntegrationPartner::where('system_code', $transfer->requester_system)->value('name') ?: $transfer->requester_system).'.',
-                    route('employe.integration.incoming'),
-                    'rental-transfer-'.$transfer->transfer_uuid
-                );
-            });
-        });
 
         static::updated(function (self $transfer) {
             if (!$transfer->wasChanged('status')) {
